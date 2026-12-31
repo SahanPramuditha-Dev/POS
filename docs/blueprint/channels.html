@@ -1,0 +1,189 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex · channels</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#182b42;margin:30px auto;padding:0 5%;max-width:1080px}a{color:#006665}h1,h2,h3{line-height:1.2;scroll-margin:20px}h2{margin-top:44px;color:#12436a}p,li{max-width:82ch}div,pre{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:10px;text-align:left;border:1px solid #d8e4ed;vertical-align:top}th,pre{background:#edf5fa}pre{padding:18px}code{overflow-wrap:anywhere}tr:nth-child(even){background:#f6fafb}@media print{div,pre{overflow:visible}pre{white-space:pre-wrap}tr{break-inside:avoid}}</style><a href="README.html">Guide</a>　<a href="index.html">Page explorer</a><h1 id="order-imports-whatsapp-and-inventory">Order imports, WhatsApp and inventory</h1>
+<p><a href="research.html">Research limits</a> · <a href="pages/extensions.html">New screens</a> · <a href="workflows.html">Original workflow rules</a></p>
+<p>Proposed Codex implementation. Start with reviewable drafts. Do not assume access to arbitrary WhatsApp posts, status feeds or personal conversations. Confirm provider support and authorized account capabilities before connecting a channel.</p>
+<h2 id="order-intake-x01-x02">Order intake · X01–X02</h2>
+<p>Accept a merchant-uploaded CSV first. Introduce provider feeds through the same staging path. Separate historical migration from new live orders. Historical records are read-only and cannot trigger stock allocation, new invoices, payments, customer messages or duplicate revenue reporting.</p>
+<p>Synthetic file with two lines in a single order</p>
+<pre><code class="language-csv">source,order_ref,line_ref,outlet,sku,qty,unit_price,currency,customer_ref,placed_at
+shop,D-41,1,A,TEE-NAVY-M,2,900.00,LKR,C-7,2026-06-04T10:00:00+05:30
+shop,D-41,2,A,CAP-BLK,1,500.00,LKR,C-7,2026-06-04T10:00:00+05:30
+</code></pre>
+<pre><code class="language-text">Import orders      New orders / Historical       Outlet A
+File &gt; Mapping &gt; Review &gt; Commit &gt; Results
+Source order   Lines   Product match    Total       Outcome
+D-41               2   1 unresolved     LKR 2,300   Review
+Source SKU         Candidate        Current price   Difference
+CAP-BLK            Choose item        —              —
+Cancel             Save mapping             Validate again
+</code></pre>
+<ol>
+<li>Require source, external order and line identifiers, destination outlet, item, quantity, price and currency. Validate local date and timezone. Require delivery details only for shipped orders. Treat customer references as source-scoped.</li>
+<li>Validate file type, size, expected headers, decimals, units and allowed outlet. Report row and field for errors. Never interpret uploaded cells as executable instructions.</li>
+<li>Match exact external IDs or approved aliases first. Suggest uncertain matches for review. Reject inconsistent customer, currency or outlet values under one order. An imported paid flag is a reconciliation claim, never a payment capture instruction.</li>
+<li>Group by tenant, connection and external order reference. Compare a canonical payload digest. Same reference and digest returns the original result. A changed digest requires a visible diff and conflict resolution.</li>
+<li>Show valid, duplicate, changed and invalid order counts, rejected lines and proposed stock impact. Bind confirmation to the reviewed version. Recheck permissions, current prices and inventory inside each order transaction. Roll back all lines in a failed order.</li>
+<li>Link accepted drafts to the existing sales queue. Confirm via the normal order workflow. Cancel unconfirmed imports by reference, reverse posted business effects with linked documents. Never delete a posted batch.</li>
+</ol>
+<p><strong>Pilot check</strong> — The sample totals 2,300 before charges. With an unknown cap, neither line enters the order queue. Once resolved, one draft appears. Replaying the same file leaves one draft and unchanged on-hand stock.</p>
+<h2 id="conversations-and-replies-x03-x04-and-x07-x08">Conversations and replies · X03–X04 and X07–X08</h2>
+<pre><code class="language-text">Team inbox           Conversation                    Order draft
+Unassigned  4        Customer asks for navy tee       TEE / Navy
+Mine        2        Size M, two units               M × 2
+Waiting     1        [Private note] [Reply]          Price from catalog
+                     Recipient / channel preview      Missing address
+                     Review reply                    Request details
+</code></pre>
+<p>Distinguish a manually attributed WhatsApp sale, a shared product link, an authorized inbound chat and an attached order file. Keep original channel and campaign attribution even when staff finish checkout at a till. A link resolves to a product or collection, never directly to a transaction. An unavailable post can be replaced by manual SKU selection with a recorded reason.</p>
+<p>Inbound event → verify provider and tenant → deduplicate → assign thread → select messages → suggest line items → resolve missing options → staff review → customer confirmation where required → standard checkout. An edited message invalidates the current review version. Do not infer payment from screenshots. If automation cannot resolve the language, units or negative wording, route to a person.</p>
+<p>Outbound replies must show recipient, rendered text, language, purpose, attachments and channel before explicit send. Record queued, provider accepted, delivered, read if available, and failed as distinct states. Check current consent, channel rules and template eligibility at send time. Never fall back to another channel without permission. Require a separate grant for campaigns. Preserve a private note as a distinct record type that cannot be sent to a provider.</p>
+<h2 id="stock-from-messaging-x05-x06">Stock from messaging · X05–X06</h2>
+<div><table>
+<thead>
+<tr>
+<th>Example intent</th>
+<th>Permitted result</th>
+<th>Forbidden shortcut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shopper asks if navy M is available</td>
+<td>Public stock band and link to current product</td>
+<td>Exact internal balances, cost or unlisted stock</td>
+</tr>
+<tr>
+<td>Verified employee asks for outlet A availability</td>
+<td>Scoped on-hand, reserved, available and as-of time</td>
+<td>Other outlets without a grant</td>
+</tr>
+<tr>
+<td>Manager subscribes to low stock</td>
+<td>One alert per threshold crossing, with cooldown and recovery</td>
+<td>Repeated alerts for every sale under the threshold</td>
+</tr>
+<tr>
+<td>Staff reports two damaged items</td>
+<td>Draft inspection request with SKU, bin, reason and proposed movement</td>
+<td>Automatic write based solely on a phone number or message</td>
+</tr>
+<tr>
+<td>Shopper replies to an offer post</td>
+<td>Open a draft for the identified product and ask for missing options</td>
+<td>Decrementing inventory for a reply or reaction</td>
+</tr>
+</tbody>
+</table></div>
+<p>A chat identity is not sufficient for privileged operations. Bind staff through an authenticated session. Require a short-lived review link, current outlet membership, stock snapshot, explicit action and separate reviewer for adjustments. Revalidate stock version before posting. Duplicate callbacks must resolve to the same request. Log the movement reference and notify only the permitted recipient.</p>
+<p>Example with 12 sellable units and five reserved gives seven available. A request for two damaged units leaves seven available while pending. After inspection and a confirmed transfer to quarantine, ten are sellable and five available. Replaying the request leaves five available.</p>
+<h2 id="additional-storage-proposals">Additional storage proposals</h2>
+<p>These are design extensions, excluded from the 64-table SQL draft. Use tenant-scoped keys and isolation for every relation. Store message bodies separately from audit logs with restricted access and an explicit retention policy.</p>
+<div><table>
+<thead>
+<tr>
+<th>Proposed relation</th>
+<th>Core fields</th>
+<th>Invariant</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>import_batch</td>
+<td>connection, mode, file digest, schema version, owner, status, counts</td>
+<td>Preview version must match commit</td>
+</tr>
+<tr>
+<td>import_order</td>
+<td>batch, external order, digest, conflict, local order</td>
+<td>Only one accepted mapping per tenant, connection and external order</td>
+</tr>
+<tr>
+<td>import_line</td>
+<td>order group, row number, external line, source SKU, resolved SKU, qty, errors</td>
+<td>External line unique in group</td>
+</tr>
+<tr>
+<td>channel_thread</td>
+<td>connection, remote thread, party, agent, state, version</td>
+<td>One active assignment per thread</td>
+</tr>
+<tr>
+<td>channel_message</td>
+<td>thread, provider ID, direction, visibility, body reference, state, timestamp</td>
+<td>Provider ID unique per connection when present</td>
+</tr>
+<tr>
+<td>message_event</td>
+<td>message, external event, event type, time</td>
+<td>Deduplicate callbacks and retain event history</td>
+</tr>
+<tr>
+<td>channel_consent</td>
+<td>party, channel, purpose, status, evidence, time</td>
+<td>Check latest effective preference at send</td>
+</tr>
+<tr>
+<td>post_mapping</td>
+<td>connection, post reference, campaign, SKU or collection, validity</td>
+<td>Validate item eligibility at order time</td>
+</tr>
+<tr>
+<td>stock_request</td>
+<td>message, actor, outlet, SKU, bin, delta, reason, version, approval, stock event</td>
+<td>At most one posted effect per approved request</td>
+</tr>
+<tr>
+<td>alert_subscription</td>
+<td>user, outlet, SKU, threshold, last state, cooldown</td>
+<td>Recheck current role before delivery</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="service-and-test-contracts">Service and test contracts</h2>
+<div><table>
+<thead>
+<tr>
+<th>Proposed operation</th>
+<th>Permission</th>
+<th>Expected outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST /v1/order-imports/preview</td>
+<td>orders.import.preview</td>
+<td>Staging reference, conflicts and projected totals only</td>
+</tr>
+<tr>
+<td>POST /v1/order-imports/{id}/commit</td>
+<td>orders.import.commit</td>
+<td>One result per group with idempotent replay</td>
+</tr>
+<tr>
+<td>POST /v1/threads/{id}/order-drafts</td>
+<td>orders.capture</td>
+<td>Draft with source references and unresolved fields</td>
+</tr>
+<tr>
+<td>POST /v1/threads/{id}/replies</td>
+<td>messages.send</td>
+<td>Outbox ID after recipient and consent checks</td>
+</tr>
+<tr>
+<td>GET /v1/stock/availability</td>
+<td>stock.read</td>
+<td>Scoped snapshot and timestamp</td>
+</tr>
+<tr>
+<td>POST /v1/stock-requests</td>
+<td>stock.request</td>
+<td>Pending proposal with expiry</td>
+</tr>
+<tr>
+<td>POST /v1/stock-requests/{id}/approve</td>
+<td>stock.approve</td>
+<td>One movement or a stale-version conflict</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pilot gates include duplicate files, edited messages, invalid webhook signatures, opt-out during queueing, two agents replying simultaneously, stock changed after preview, lost provider acknowledgements and cross-tenant references. Use synthetic fixtures only. Track draft correction rate, duplicate prevention, message failure rate, unresolved exceptions and time from intake to confirmation.</p>
+<a href="README.html">Guide</a>　<a href="index.html">Page explorer</a></html>

@@ -1,0 +1,422 @@
+﻿Table,Column,PostgreSQL type,Required,Reference,Constraint or purpose
+tenant,id,uuid,yes,,Primary key
+tenant,slug,text,yes,,Unique globally
+tenant,name,text,yes,,name
+tenant,currency,text,yes,,currency
+tenant,timezone,text,yes,,timezone
+tenant,status,text,yes,,status
+outlet,id,uuid,yes,,Primary key
+outlet,tenant_id,uuid,yes,tenant,Isolation boundary
+outlet,tenant_code,text,yes,,Unique in tenant
+outlet,name,text,yes,,name
+outlet,timezone,text,yes,,timezone
+outlet,status,text,yes,,status
+membership,id,uuid,yes,,Primary key
+membership,tenant_id,uuid,yes,tenant,Isolation boundary
+membership,outlet,uuid,yes,outlet,Scoped FK
+membership,identity_ref,text,yes,,identity ref
+membership,role_name,text,yes,,role name
+membership,capabilities,jsonb,yes,,capabilities
+membership,status,text,yes,,status
+entitlement,id,uuid,yes,,Primary key
+entitlement,tenant_id,uuid,yes,tenant,Isolation boundary
+entitlement,feature,text,yes,,Unique in tenant
+entitlement,source,text,yes,,source
+entitlement,effective_from,timestamptz,yes,,effective from
+entitlement,effective_until,timestamptz,no,,effective until
+entitlement,limits,jsonb,yes,,limits
+entitlement,enabled,boolean,yes,,enabled
+audit_event,id,uuid,yes,,Primary key
+audit_event,tenant_id,uuid,yes,tenant,Isolation boundary
+audit_event,actor_ref,text,yes,,actor ref
+audit_event,outlet,uuid,no,outlet,Scoped FK
+audit_event,action,text,yes,,action
+audit_event,subject,text,yes,,subject
+audit_event,snapshot,jsonb,yes,,snapshot
+audit_event,occurred_at,timestamptz,yes,,occurred at
+party,id,uuid,yes,,Primary key
+party,tenant_id,uuid,yes,tenant,Isolation boundary
+party,kind,text,yes,,kind
+party,code,text,yes,,Unique in tenant
+party,name,text,yes,,name
+party,email,text,no,,email
+party,phone,text,no,,phone
+party,address,jsonb,yes,,address
+party,status,text,yes,,status
+staff,id,uuid,yes,,Primary key
+staff,tenant_id,uuid,yes,tenant,Isolation boundary
+staff,party,uuid,yes,party,Scoped FK
+staff,outlet,uuid,yes,outlet,Scoped FK
+staff,designation,text,yes,,designation
+staff,status,text,yes,,status
+roster,id,uuid,yes,,Primary key
+roster,tenant_id,uuid,yes,tenant,Isolation boundary
+roster,staff,uuid,yes,staff,Scoped FK
+roster,starts_at,timestamptz,yes,,starts at
+roster,ends_at,timestamptz,yes,,ends at
+product,id,uuid,yes,,Primary key
+product,tenant_id,uuid,yes,tenant,Isolation boundary
+product,code,text,yes,,Unique in tenant
+product,title,text,yes,,title
+product,brand,text,no,,brand
+product,category_path,text,yes,,category path
+product,status,text,yes,,status
+product,attributes,jsonb,yes,,attributes
+sku,id,uuid,yes,,Primary key
+sku,tenant_id,uuid,yes,tenant,Isolation boundary
+sku,product,uuid,yes,product,Scoped FK
+sku,code,text,yes,,Unique in tenant
+sku,barcode,text,no,,barcode
+sku,options,jsonb,yes,,options
+sku,unit,text,yes,,unit
+price,id,uuid,yes,,Primary key
+price,tenant_id,uuid,yes,tenant,Isolation boundary
+price,sku,uuid,yes,sku,Scoped FK
+price,outlet,uuid,yes,outlet,Scoped FK
+price,channel,text,yes,,channel
+price,amount,"numeric(19,4)",yes,,amount
+price,starts_at,timestamptz,yes,,starts at
+price,ends_at,timestamptz,no,,ends at
+promotion,id,uuid,yes,,Primary key
+promotion,tenant_id,uuid,yes,tenant,Isolation boundary
+promotion,code,text,yes,,Unique in tenant
+promotion,rules,jsonb,yes,,rules
+promotion,starts_at,timestamptz,yes,,starts at
+promotion,ends_at,timestamptz,yes,,ends at
+promotion,status,text,yes,,status
+voucher,id,uuid,yes,,Primary key
+voucher,tenant_id,uuid,yes,tenant,Isolation boundary
+voucher,code_ref,text,yes,,Unique in tenant
+voucher,initial_amount,"numeric(19,4)",yes,,initial amount
+voucher,remaining,"numeric(19,4)",yes,,remaining
+voucher,expires_at,timestamptz,yes,,expires at
+voucher,status,text,yes,,status
+collection,id,uuid,yes,,Primary key
+collection,tenant_id,uuid,yes,tenant,Isolation boundary
+collection,handle,text,yes,,Unique in tenant
+collection,title,text,yes,,title
+collection,parent,uuid,no,collection,Scoped FK
+collection,rules,jsonb,yes,,rules
+collection_item,id,uuid,yes,,Primary key
+collection_item,tenant_id,uuid,yes,tenant,Isolation boundary
+collection_item,collection,uuid,yes,collection,Scoped FK
+collection_item,product,uuid,yes,product,Scoped FK
+collection_item,position,integer,yes,,position
+site,id,uuid,yes,,Primary key
+site,tenant_id,uuid,yes,tenant,Isolation boundary
+site,hostname,text,yes,,Unique globally
+site,theme,jsonb,yes,,theme
+site,status,text,yes,,status
+media_asset,id,uuid,yes,,Primary key
+media_asset,tenant_id,uuid,yes,tenant,Isolation boundary
+media_asset,storage_key,text,yes,,Unique in tenant
+media_asset,mime_type,text,yes,,mime type
+media_asset,alt_text,text,yes,,alt text
+media_asset,status,text,yes,,status
+content_revision,id,uuid,yes,,Primary key
+content_revision,tenant_id,uuid,yes,tenant,Isolation boundary
+content_revision,site,uuid,yes,site,Scoped FK
+content_revision,path,text,yes,,path
+content_revision,revision,integer,yes,,revision
+content_revision,body,jsonb,yes,,body
+content_revision,status,text,yes,,status
+merchandising,id,uuid,yes,,Primary key
+merchandising,tenant_id,uuid,yes,tenant,Isolation boundary
+merchandising,site,uuid,yes,site,Scoped FK
+merchandising,product,uuid,yes,product,Scoped FK
+merchandising,section,text,yes,,section
+merchandising,position,integer,yes,,position
+size_guide,id,uuid,yes,,Primary key
+size_guide,tenant_id,uuid,yes,tenant,Isolation boundary
+size_guide,title,text,yes,,title
+size_guide,measurements,jsonb,yes,,measurements
+product_guide,id,uuid,yes,,Primary key
+product_guide,tenant_id,uuid,yes,tenant,Isolation boundary
+product_guide,product,uuid,yes,product,Scoped FK
+product_guide,guide,uuid,yes,size_guide,Scoped FK
+warehouse,id,uuid,yes,,Primary key
+warehouse,tenant_id,uuid,yes,tenant,Isolation boundary
+warehouse,outlet,uuid,yes,outlet,Scoped FK
+warehouse,code,text,yes,,Unique in tenant
+warehouse,name,text,yes,,name
+bin,id,uuid,yes,,Primary key
+bin,tenant_id,uuid,yes,tenant,Isolation boundary
+bin,warehouse,uuid,yes,warehouse,Scoped FK
+bin,code,text,yes,,Unique in tenant
+bin,name,text,yes,,name
+purchase_order,id,uuid,yes,,Primary key
+purchase_order,tenant_id,uuid,yes,tenant,Isolation boundary
+purchase_order,supplier,uuid,yes,party,Scoped FK
+purchase_order,warehouse,uuid,yes,warehouse,Scoped FK
+purchase_order,number,text,yes,,Unique in tenant
+purchase_order,status,text,yes,,status
+purchase_order,ordered_at,timestamptz,yes,,ordered at
+purchase_line,id,uuid,yes,,Primary key
+purchase_line,tenant_id,uuid,yes,tenant,Isolation boundary
+purchase_line,purchase,uuid,yes,purchase_order,Scoped FK
+purchase_line,sku,uuid,yes,sku,Scoped FK
+purchase_line,qty,"numeric(18,4)",yes,,qty
+purchase_line,unit_cost,"numeric(19,4)",yes,,unit cost
+receipt,id,uuid,yes,,Primary key
+receipt,tenant_id,uuid,yes,tenant,Isolation boundary
+receipt,supplier,uuid,yes,party,Scoped FK
+receipt,warehouse,uuid,yes,warehouse,Scoped FK
+receipt,number,text,yes,,Unique in tenant
+receipt,invoice_ref,text,yes,,invoice ref
+receipt,status,text,yes,,status
+receipt,received_at,timestamptz,yes,,received at
+batch,id,uuid,yes,,Primary key
+batch,tenant_id,uuid,yes,tenant,Isolation boundary
+batch,receipt,uuid,yes,receipt,Scoped FK
+batch,purchase_line,uuid,no,purchase_line,Scoped FK
+batch,sku,uuid,yes,sku,Scoped FK
+batch,qty,"numeric(18,4)",yes,,qty
+batch,unit_cost,"numeric(19,4)",yes,,unit cost
+batch,expiry,date,no,,expiry
+stock_event,id,uuid,yes,,Primary key
+stock_event,tenant_id,uuid,yes,tenant,Isolation boundary
+stock_event,bin,uuid,yes,bin,Scoped FK
+stock_event,sku,uuid,yes,sku,Scoped FK
+stock_event,batch,uuid,no,batch,Scoped FK
+stock_event,delta,"numeric(18,4)",yes,,delta
+stock_event,reason,text,yes,,reason
+stock_event,document_ref,text,yes,,document ref
+stock_event,occurred_at,timestamptz,yes,,occurred at
+transfer,id,uuid,yes,,Primary key
+transfer,tenant_id,uuid,yes,tenant,Isolation boundary
+transfer,origin,uuid,yes,bin,Scoped FK
+transfer,destination,uuid,yes,bin,Scoped FK
+transfer,status,text,yes,,status
+transfer,number,text,yes,,Unique in tenant
+transfer_line,id,uuid,yes,,Primary key
+transfer_line,tenant_id,uuid,yes,tenant,Isolation boundary
+transfer_line,transfer,uuid,yes,transfer,Scoped FK
+transfer_line,sku,uuid,yes,sku,Scoped FK
+transfer_line,requested,"numeric(18,4)",yes,,requested
+transfer_line,dispatched,"numeric(18,4)",yes,,dispatched
+transfer_line,received,"numeric(18,4)",yes,,received
+stock_count,id,uuid,yes,,Primary key
+stock_count,tenant_id,uuid,yes,tenant,Isolation boundary
+stock_count,bin,uuid,yes,bin,Scoped FK
+stock_count,status,text,yes,,status
+stock_count,cutoff,timestamptz,yes,,cutoff
+count_line,id,uuid,yes,,Primary key
+count_line,tenant_id,uuid,yes,tenant,Isolation boundary
+count_line,count_id,uuid,yes,stock_count,Scoped FK
+count_line,sku,uuid,yes,sku,Scoped FK
+count_line,expected,"numeric(18,4)",yes,,expected
+count_line,counted,"numeric(18,4)",no,,counted
+sales_order,id,uuid,yes,,Primary key
+sales_order,tenant_id,uuid,yes,tenant,Isolation boundary
+sales_order,outlet,uuid,yes,outlet,Scoped FK
+sales_order,customer,uuid,no,party,Scoped FK
+sales_order,staff,uuid,no,staff,Scoped FK
+sales_order,number,text,yes,,Unique in tenant
+sales_order,channel,text,yes,,channel
+sales_order,currency,text,yes,,currency
+sales_order,status,text,yes,,status
+sales_order,placed_at,timestamptz,yes,,placed at
+order_line,id,uuid,yes,,Primary key
+order_line,tenant_id,uuid,yes,tenant,Isolation boundary
+order_line,order_id,uuid,yes,sales_order,Scoped FK
+order_line,sku,uuid,yes,sku,Scoped FK
+order_line,qty,"numeric(18,4)",yes,,qty
+order_line,unit_price,"numeric(19,4)",yes,,unit price
+order_line,discount,"numeric(19,4)",yes,,discount
+order_line,tax,"numeric(19,4)",yes,,tax
+reservation,id,uuid,yes,,Primary key
+reservation,tenant_id,uuid,yes,tenant,Isolation boundary
+reservation,line_id,uuid,yes,order_line,Scoped FK
+reservation,bin,uuid,yes,bin,Scoped FK
+reservation,qty,"numeric(18,4)",yes,,qty
+reservation,expires_at,timestamptz,yes,,expires at
+reservation,status,text,yes,,status
+invoice,id,uuid,yes,,Primary key
+invoice,tenant_id,uuid,yes,tenant,Isolation boundary
+invoice,order_id,uuid,yes,sales_order,Scoped FK
+invoice,number,text,yes,,Unique in tenant
+invoice,total,"numeric(19,4)",yes,,total
+invoice,status,text,yes,,status
+invoice,issued_at,timestamptz,yes,,issued at
+payment,id,uuid,yes,,Primary key
+payment,tenant_id,uuid,yes,tenant,Isolation boundary
+payment,invoice,uuid,yes,invoice,Scoped FK
+payment,method,text,yes,,method
+payment,amount,"numeric(19,4)",yes,,amount
+payment,provider_ref,text,yes,,Unique in tenant
+payment,status,text,yes,,status
+payment,paid_at,timestamptz,yes,,paid at
+return_note,id,uuid,yes,,Primary key
+return_note,tenant_id,uuid,yes,tenant,Isolation boundary
+return_note,invoice,uuid,no,invoice,Scoped FK
+return_note,receipt,uuid,no,receipt,Scoped FK
+return_note,reason,text,yes,,reason
+return_note,status,text,yes,,status
+return_note,number,text,yes,,Unique in tenant
+return_line,id,uuid,yes,,Primary key
+return_line,tenant_id,uuid,yes,tenant,Isolation boundary
+return_line,note,uuid,yes,return_note,Scoped FK
+return_line,item,uuid,no,order_line,Scoped FK
+return_line,batch,uuid,no,batch,Scoped FK
+return_line,qty,"numeric(18,4)",yes,,qty
+return_line,amount,"numeric(19,4)",yes,,amount
+courier,id,uuid,yes,,Primary key
+courier,tenant_id,uuid,yes,tenant,Isolation boundary
+courier,party,uuid,yes,party,Scoped FK
+courier,method,text,yes,,method
+courier,status,text,yes,,status
+shipping_rate,id,uuid,yes,,Primary key
+shipping_rate,tenant_id,uuid,yes,tenant,Isolation boundary
+shipping_rate,courier,uuid,yes,courier,Scoped FK
+shipping_rate,zone,text,yes,,zone
+shipping_rate,first_kg,"numeric(19,4)",yes,,first kg
+shipping_rate,extra_kg,"numeric(19,4)",yes,,extra kg
+shipment,id,uuid,yes,,Primary key
+shipment,tenant_id,uuid,yes,tenant,Isolation boundary
+shipment,order_id,uuid,yes,sales_order,Scoped FK
+shipment,courier,uuid,no,courier,Scoped FK
+shipment,tracking_ref,text,no,,tracking ref
+shipment,status,text,yes,,status
+shipment,changed_at,timestamptz,yes,,changed at
+shipment_line,id,uuid,yes,,Primary key
+shipment_line,tenant_id,uuid,yes,tenant,Isolation boundary
+shipment_line,shipment,uuid,yes,shipment,Scoped FK
+shipment_line,item,uuid,yes,order_line,Scoped FK
+shipment_line,qty,"numeric(18,4)",yes,,qty
+shipment_event,id,uuid,yes,,Primary key
+shipment_event,tenant_id,uuid,yes,tenant,Isolation boundary
+shipment_event,shipment,uuid,yes,shipment,Scoped FK
+shipment_event,state,text,yes,,state
+shipment_event,occurred_at,timestamptz,yes,,occurred at
+shipment_event,actor_ref,text,yes,,actor ref
+cash_shift,id,uuid,yes,,Primary key
+cash_shift,tenant_id,uuid,yes,tenant,Isolation boundary
+cash_shift,outlet,uuid,yes,outlet,Scoped FK
+cash_shift,staff,uuid,yes,staff,Scoped FK
+cash_shift,opened_at,timestamptz,yes,,opened at
+cash_shift,closed_at,timestamptz,no,,closed at
+cash_shift,opening,"numeric(19,4)",yes,,opening
+cash_shift,actual,"numeric(19,4)",no,,actual
+cash_event,id,uuid,yes,,Primary key
+cash_event,tenant_id,uuid,yes,tenant,Isolation boundary
+cash_event,shift,uuid,yes,cash_shift,Scoped FK
+cash_event,kind,text,yes,,kind
+cash_event,amount,"numeric(19,4)",yes,,amount
+cash_event,ref,text,yes,,Unique in tenant
+ledger_account,id,uuid,yes,,Primary key
+ledger_account,tenant_id,uuid,yes,tenant,Isolation boundary
+ledger_account,code,text,yes,,Unique in tenant
+ledger_account,name,text,yes,,name
+ledger_account,kind,text,yes,,kind
+ledger_account,currency,text,yes,,currency
+journal,id,uuid,yes,,Primary key
+journal,tenant_id,uuid,yes,tenant,Isolation boundary
+journal,outlet,uuid,yes,outlet,Scoped FK
+journal,source_ref,text,yes,,Unique in tenant
+journal,status,text,yes,,status
+journal,posted_at,timestamptz,no,,posted at
+posting,id,uuid,yes,,Primary key
+posting,tenant_id,uuid,yes,tenant,Isolation boundary
+posting,journal,uuid,yes,journal,Scoped FK
+posting,account,uuid,yes,ledger_account,Scoped FK
+posting,party,uuid,no,party,Scoped FK
+posting,debit,"numeric(19,4)",yes,,debit
+posting,credit,"numeric(19,4)",yes,,credit
+bill,id,uuid,yes,,Primary key
+bill,tenant_id,uuid,yes,tenant,Isolation boundary
+bill,supplier,uuid,yes,party,Scoped FK
+bill,number,text,yes,,Unique in tenant
+bill,total,"numeric(19,4)",yes,,total
+bill,due_at,date,yes,,due at
+bill,status,text,yes,,status
+settlement,id,uuid,yes,,Primary key
+settlement,tenant_id,uuid,yes,tenant,Isolation boundary
+settlement,party,uuid,yes,party,Scoped FK
+settlement,amount,"numeric(19,4)",yes,,amount
+settlement,method,text,yes,,method
+settlement,reference,text,yes,,Unique in tenant
+settlement,occurred_at,timestamptz,yes,,occurred at
+allocation,id,uuid,yes,,Primary key
+allocation,tenant_id,uuid,yes,tenant,Isolation boundary
+allocation,settlement,uuid,yes,settlement,Scoped FK
+allocation,bill,uuid,no,bill,Scoped FK
+allocation,invoice,uuid,no,invoice,Scoped FK
+allocation,amount,"numeric(19,4)",yes,,amount
+cost_sheet,id,uuid,yes,,Primary key
+cost_sheet,tenant_id,uuid,yes,tenant,Isolation boundary
+cost_sheet,sku,uuid,no,sku,Scoped FK
+cost_sheet,template_name,text,yes,,template name
+cost_sheet,inputs,jsonb,yes,,inputs
+cost_sheet,output_qty,"numeric(18,4)",yes,,output qty
+cost_sheet,total_cost,"numeric(19,4)",yes,,total cost
+survey,id,uuid,yes,,Primary key
+survey,tenant_id,uuid,yes,tenant,Isolation boundary
+survey,title,text,yes,,title
+survey,questions,jsonb,yes,,questions
+survey,status,text,yes,,status
+response,id,uuid,yes,,Primary key
+response,tenant_id,uuid,yes,tenant,Isolation boundary
+response,survey,uuid,yes,survey,Scoped FK
+response,customer,uuid,no,party,Scoped FK
+response,answers,jsonb,yes,,answers
+response,submitted_at,timestamptz,yes,,submitted at
+integration,id,uuid,yes,,Primary key
+integration,tenant_id,uuid,yes,tenant,Isolation boundary
+integration,provider,text,yes,,provider
+integration,config,jsonb,yes,,config
+integration,secret_ref,text,no,,secret ref
+integration,status,text,yes,,status
+mapping,id,uuid,yes,,Primary key
+mapping,tenant_id,uuid,yes,tenant,Isolation boundary
+mapping,integration,uuid,yes,integration,Scoped FK
+mapping,sku,uuid,yes,sku,Scoped FK
+mapping,remote_id,text,yes,,remote id
+mapping,sync_status,text,yes,,sync status
+payout,id,uuid,yes,,Primary key
+payout,tenant_id,uuid,yes,tenant,Isolation boundary
+payout,integration,uuid,yes,integration,Scoped FK
+payout,order_id,uuid,yes,sales_order,Scoped FK
+payout,remote_ref,text,yes,,Unique in tenant
+payout,gross,"numeric(19,4)",yes,,gross
+payout,fees,"numeric(19,4)",yes,,fees
+payout,refund,"numeric(19,4)",yes,,refund
+payout,net,"numeric(19,4)",yes,,net
+approval,id,uuid,yes,,Primary key
+approval,tenant_id,uuid,yes,tenant,Isolation boundary
+approval,requester_ref,text,yes,,requester ref
+approval,reviewer_ref,text,no,,reviewer ref
+approval,target_ref,text,yes,,target ref
+approval,status,text,yes,,status
+approval,reason,text,no,,reason
+notification,id,uuid,yes,,Primary key
+notification,tenant_id,uuid,yes,tenant,Isolation boundary
+notification,recipient_ref,text,yes,,recipient ref
+notification,channel,text,yes,,channel
+notification,template_name,text,yes,,template name
+notification,scheduled_at,timestamptz,yes,,scheduled at
+notification,status,text,yes,,status
+report_definition,id,uuid,yes,,Primary key
+report_definition,tenant_id,uuid,yes,tenant,Isolation boundary
+report_definition,kind,text,yes,,kind
+report_definition,title,text,yes,,title
+report_definition,definition,jsonb,yes,,definition
+report_definition,owner_ref,text,yes,,owner ref
+preference,id,uuid,yes,,Primary key
+preference,tenant_id,uuid,yes,tenant,Isolation boundary
+preference,scope_ref,text,yes,,scope ref
+preference,setting,text,yes,,setting
+preference,payload,jsonb,yes,,payload
+outbox,id,uuid,yes,,Primary key
+outbox,tenant_id,uuid,yes,tenant,Isolation boundary
+outbox,topic,text,yes,,topic
+outbox,dedupe_key,text,yes,,Unique in tenant
+outbox,payload,jsonb,yes,,payload
+outbox,status,text,yes,,status
+outbox,attempts,integer,yes,,attempts
+command_log,id,uuid,yes,,Primary key
+command_log,tenant_id,uuid,yes,tenant,Isolation boundary
+command_log,actor_ref,text,yes,,actor ref
+command_log,request_key,text,yes,,Unique in tenant
+command_log,payload_digest,text,yes,,payload digest
+command_log,result_ref,text,yes,,result ref
+command_log,created_at,timestamptz,yes,,created at

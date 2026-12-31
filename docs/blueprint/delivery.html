@@ -1,0 +1,189 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex · delivery</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#182b42;margin:30px auto;padding:0 5%;max-width:1080px}a{color:#006665}h1,h2,h3{line-height:1.2;scroll-margin:20px}h2{margin-top:44px;color:#12436a}p,li{max-width:82ch}div,pre{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:10px;text-align:left;border:1px solid #d8e4ed;vertical-align:top}th,pre{background:#edf5fa}pre{padding:18px}code{overflow-wrap:anywhere}tr:nth-child(even){background:#f6fafb}@media print{div,pre{overflow:visible}pre{white-space:pre-wrap}tr{break-inside:avoid}}</style><a href="README.html">Guide</a>　<a href="index.html">Page explorer</a><h1 id="delivery-plan-and-acceptance-suite">Delivery plan and acceptance suite</h1>
+<h2 id="vertical-releases">Vertical releases</h2>
+<div><table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Deliverable</th>
+<th>Definition of done</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 · Foundations</td>
+<td>C01–04, identity, tenant context, outlet, permissions, audit, staging and backups</td>
+<td>Two synthetic tenants share codes without crossing boundaries. Restore rehearsal passes.</td>
+</tr>
+<tr>
+<td>1 · First fashion sale</td>
+<td>014–025, 028–033, 047–048, 065, 073–077, 078–080</td>
+<td>Create two variants, receive goods, complete a split payment, print once, reconcile the drawer and verify margin.</td>
+</tr>
+<tr>
+<td>2 · Web channel</td>
+<td>002–013, 059–064, 069–072, S01–08 and C05</td>
+<td>Publish a collection, take the last available unit, dispatch and track it without overselling.</td>
+</tr>
+<tr>
+<td>3 · Operational controls</td>
+<td>034–046, 049–058, 066–068, 099–119, S09–10</td>
+<td>Partial transfer, stock count, return inspection and cash variance have traceable approvals.</td>
+</tr>
+<tr>
+<td>4 · Finance and people</td>
+<td>120–145, 150–194, 208–214</td>
+<td>Statements reconcile to postings. Staff scopes, schedules and audit redaction pass review.</td>
+</tr>
+<tr>
+<td>5 · Optional modules</td>
+<td>Remaining reports, AI, integrations, S11 and C06–10</td>
+<td>Contract tests pass for each enabled provider. Validate billing, support access and release rollback before commercial rollout.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Release numbers suggest sequencing. Essential operational safeguards from later screens must exist before affected workflows go live.</p>
+<h2 id="acceptance-fixtures">Acceptance fixtures</h2>
+<p>Use fictional tenants Alpha and Beta, each with branch A and SKU TEE-M. Alpha also has branch B. Create a cashier assigned only to Alpha A, a warehouse operator, reviewer, merchant owner and platform support user. Never run these tests against the audited POS.</p>
+<div><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Scenario</th>
+<th>Required result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T01</td>
+<td>Change tenant, order ID, report cursor and media key to Beta while signed in to Alpha</td>
+<td>No records, counts, metadata or cached assets leak.</td>
+</tr>
+<tr>
+<td>T02</td>
+<td>Reuse a pooled connection without setting a tenant</td>
+<td>Queries fail closed. A fresh Beta transaction cannot see Alpha.</td>
+</tr>
+<tr>
+<td>T03</td>
+<td>Cashier requests branch B, cost fields, publish or refund approval</td>
+<td>Deny all four even through direct API calls.</td>
+</tr>
+<tr>
+<td>T04</td>
+<td>Two admins allocate the last plan seat concurrently</td>
+<td>Only one succeeds. Downgrade retains existing employee history.</td>
+</tr>
+<tr>
+<td>T05</td>
+<td>Publish two concurrent revisions from one base</td>
+<td>One wins. Stale editor sees a conflict and can compare drafts.</td>
+</tr>
+<tr>
+<td>T06</td>
+<td>Receive 12 of 20 and replay the receipt</td>
+<td>One batch posting. Outstanding quantity 8.</td>
+</tr>
+<tr>
+<td>T07</td>
+<td>Dispatch 10, receive 7, retry the receive</td>
+<td>Exactly 3 remain in transit and no unexplained loss.</td>
+</tr>
+<tr>
+<td>T08</td>
+<td>Two channels buy the final unit together</td>
+<td>One reservation. Second request returns a conflict with refreshed availability.</td>
+</tr>
+<tr>
+<td>T09</td>
+<td>Provider times out after capture and later sends duplicate callbacks</td>
+<td>One confirmed payment, one invoice and one stock consumption.</td>
+</tr>
+<tr>
+<td>T10</td>
+<td>Refund a previously returned line again</td>
+<td>Reject the extra credit and keep stock unchanged.</td>
+</tr>
+<tr>
+<td>T11</td>
+<td>Receive damaged goods from a customer</td>
+<td>Quarantine increases. Available stock is unchanged.</td>
+</tr>
+<tr>
+<td>T12</td>
+<td>Scan a different order into a packing batch</td>
+<td>Reject that scan and preserve other valid selections.</td>
+</tr>
+<tr>
+<td>T13</td>
+<td>Reconcile expected 150 to actual 147</td>
+<td>Show −3 and require reason and independent review.</td>
+</tr>
+<tr>
+<td>T14</td>
+<td>Submit an unbalanced journal or allocate 101 against 100</td>
+<td>Reject atomically without orphan postings.</td>
+</tr>
+<tr>
+<td>T15</td>
+<td>Run the split-tender example in the metrics guide</td>
+<td>Net 90 before return and 54 after, with one invoice.</td>
+</tr>
+<tr>
+<td>T16</td>
+<td>Export a filtered report after role removal</td>
+<td>Deny run and download even if a previous job completed.</td>
+</tr>
+<tr>
+<td>T17</td>
+<td>Import duplicate rows and an invalid SKU</td>
+<td>Preview errors by row. Repeating the approved import creates no duplicates.</td>
+</tr>
+<tr>
+<td>T18</td>
+<td>Grant temporary support then let access expire</td>
+<td>All subsequent requests fail. Audit history remains.</td>
+</tr>
+<tr>
+<td>T19</td>
+<td>Use keyboard only at 200% zoom and a 360 px phone viewport</td>
+<td>Reach every action, read errors and recover without hidden focus.</td>
+</tr>
+<tr>
+<td>T20</td>
+<td>Interrupt connection mid-sale, change price and reconnect</td>
+<td>Recover draft and require a new quote before payment.</td>
+</tr>
+<tr>
+<td>T21</td>
+<td>Replay out-of-order delivery events</td>
+<td>No duplicate consumption and no regression from delivered to packed.</td>
+</tr>
+<tr>
+<td>T22</td>
+<td>Ask report builder for another tenant or restricted columns</td>
+<td>Reject before query execution.</td>
+</tr>
+<tr>
+<td>T23</td>
+<td>Turn off messaging after a scheduled job is queued</td>
+<td>Worker checks current consent and skips unauthorized delivery.</td>
+</tr>
+<tr>
+<td>T24</td>
+<td>Restore a backup in a clean test environment</td>
+<td>Reconcile tenant counts, ledger totals, stock and media references against checkpoint.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="decisions-to-resolve-with-merchants">Decisions to resolve with merchants</h2>
+<ol>
+<li>Confirm currency, invoice numbering, tax inclusivity, rounding, refund windows and required retention with local advisers.</li>
+<li>Choose stock cost method, allowable negative stock, reservation duration and ownership of in-transit losses.</li>
+<li>Define cashier override limits, offline policy, supported scanners, receipt printers and cash drawers.</li>
+<li>Agree delivery zones, courier status mappings, COD settlement timing and late payment handling.</li>
+<li>Verify the 55 menu-only destinations with a sandbox or owner walkthrough. Confirm ambiguous terms such as POQ, WB Attach, Return Associate and WDC before naming features.</li>
+<li>Validate package limits, integration contracts, branch governance and willingness to pay. Plan examples are hypotheses.</li>
+</ol>
+<h2 id="release-evidence">Release evidence</h2>
+<p>For each gate capture test run, fixture version, implementation revision, approver, migration rehearsal, rollback trigger and known limitations. A page observation confirms a visible label only. No test above was executed against the reference system.</p>
+<a href="README.html">Guide</a>　<a href="index.html">Page explorer</a></html>

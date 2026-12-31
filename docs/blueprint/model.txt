@@ -1,0 +1,64 @@
+tenant slug! name currency timezone status
+outlet tenant_code! name timezone status
+membership outlet@outlet identity_ref role_name capabilities:j status
+entitlement feature! source effective_from:t effective_until:t? limits:j enabled:b
+audit_event actor_ref outlet@outlet? action subject snapshot:j occurred_at:t
+party kind code! name email? phone? address:j status
+staff party@party outlet@outlet designation status
+roster staff@staff starts_at:t ends_at:t
+product code! title brand? category_path status attributes:j
+sku product@product code! barcode? options:j unit
+price sku@sku outlet@outlet channel amount:m starts_at:t ends_at:t?
+promotion code! rules:j starts_at:t ends_at:t status
+voucher code_ref! initial_amount:m remaining:m expires_at:t status
+collection handle! title parent@collection? rules:j
+collection_item collection@collection product@product position:i
+site hostname! theme:j status
+media_asset storage_key! mime_type alt_text status
+content_revision site@site path revision:i body:j status
+merchandising site@site product@product section position:i
+size_guide title measurements:j
+product_guide product@product guide@size_guide
+warehouse outlet@outlet code! name
+bin warehouse@warehouse code! name
+purchase_order supplier@party warehouse@warehouse number! status ordered_at:t
+purchase_line purchase@purchase_order sku@sku qty:q unit_cost:m
+receipt supplier@party warehouse@warehouse number! invoice_ref status received_at:t
+batch receipt@receipt purchase_line@purchase_line? sku@sku qty:q unit_cost:m expiry:d?
+stock_event bin@bin sku@sku batch@batch? delta:q reason document_ref occurred_at:t
+transfer origin@bin destination@bin status number!
+transfer_line transfer@transfer sku@sku requested:q dispatched:q received:q
+stock_count bin@bin status cutoff:t
+count_line count_id@stock_count sku@sku expected:q counted:q?
+sales_order outlet@outlet customer@party? staff@staff? number! channel currency status placed_at:t
+order_line order_id@sales_order sku@sku qty:q unit_price:m discount:m tax:m
+reservation line_id@order_line bin@bin qty:q expires_at:t status
+invoice order_id@sales_order number! total:m status issued_at:t
+payment invoice@invoice method amount:m provider_ref! status paid_at:t
+return_note invoice@invoice? receipt@receipt? reason status number!
+return_line note@return_note item@order_line? batch@batch? qty:q amount:m
+courier party@party method status
+shipping_rate courier@courier zone first_kg:m extra_kg:m
+shipment order_id@sales_order courier@courier? tracking_ref? status changed_at:t
+shipment_line shipment@shipment item@order_line qty:q
+shipment_event shipment@shipment state occurred_at:t actor_ref
+cash_shift outlet@outlet staff@staff opened_at:t closed_at:t? opening:m actual:m?
+cash_event shift@cash_shift kind amount:m ref!
+ledger_account code! name kind currency
+journal outlet@outlet source_ref! status posted_at:t?
+posting journal@journal account@ledger_account party@party? debit:m credit:m
+bill supplier@party number! total:m due_at:d status
+settlement party@party amount:m method reference! occurred_at:t
+allocation settlement@settlement bill@bill? invoice@invoice? amount:m
+cost_sheet sku@sku? template_name inputs:j output_qty:q total_cost:m
+survey title questions:j status
+response survey@survey customer@party? answers:j submitted_at:t
+integration provider config:j secret_ref? status
+mapping integration@integration sku@sku remote_id sync_status
+payout integration@integration order_id@sales_order remote_ref! gross:m fees:m refund:m net:m
+approval requester_ref reviewer_ref? target_ref status reason?
+notification recipient_ref channel template_name scheduled_at:t status
+report_definition kind title definition:j owner_ref
+preference scope_ref setting payload:j
+outbox topic dedupe_key! payload:j status attempts:i
+command_log actor_ref request_key! payload_digest result_ref created_at:t

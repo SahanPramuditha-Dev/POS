@@ -1,0 +1,55 @@
+002|Match image filenames to SKU and color. Preview duplicate files, unmatched variants and proposed primary photos before saving.|A failed image cannot replace an existing product photo
+005|Show device previews, heading, placement, schedule and a link checker. Keep draft changes separate from the published revision.|A broken destination blocks publication without disturbing the live section
+006|Group switches by channel and dependency. List affected storefronts and inherited plan limits before confirmation.|Disabling checkout preserves order tracking and existing orders
+014|Build a reusable category template with required attributes, measurement units, example values and a variant count preview.|Reject an option matrix that creates duplicate SKUs
+015|Start with a simple item, matrix item or serialized item. Suggest copy from photos but require review of title, price and every variant.|A draft with a missing price cannot appear in search
+027|Stage SKU, lot, bin, opening quantity, unit cost and cutoff. Compare extended values to opening inventory accounts.|Replaying an accepted opening row never adds stock twice
+034|Show free units by bin, approved quantity, transfer manifest and remaining in transit. Scan source and destination separately.|Sending ten and receiving seven leaves three in transit
+035|Calculate proposed replenishment from minimum stock, reservations and open requests. Let the source outlet accept fewer units with a reason.|Two concurrent approvals cannot allocate the same units
+036|Scan manifest and destination bin. Split quantities between accepted, damaged and missing with evidence for exceptions.|Damaged goods enter quarantine and never increase sellable stock
+037|Keep POQ as an unresolved reference term. Prototype a source lookup and expected versus scanned quantities with posting disabled pending clarification.|No stock event is possible until the document type is confirmed
+038|Group reservations by web order. Show each source parcel, expected lines, received lines and missing pieces.|An incomplete order requires an explicit split-shipment decision before release
+039|Check supplier duplicates using normalized name and registration reference. Store lead time, payment terms and return window.|A possible match opens comparison without overwriting a supplier
+041|Preview label format, SKU, variant, barcode type and copies by bin. Separate damaged-label reprints.|Scanning the preview value resolves only the intended SKU
+042|Select a receipt and show each batch with received, previously returned and eligible quantities. Link expected supplier credit.|A supplier mismatch blocks submission
+043|Search by SKU then allocate the return to eligible lots and their original costs.|The sum of lot allocations must match the requested return
+044|Look up the invoice and show net paid by line after discounts, prior credits and original tender.|Returning one discounted item cannot refund its full list price
+045|Scan an item and find eligible original purchases. Route missing receipts to a manager exception queue.|A barcode alone cannot issue cash
+046|Show selling and receiving outlets with inventory destination, clearing account and approval status.|A cross-outlet return increases only the receiving location after inspection
+049|Preview currency, label dimensions, price tier, effective dates and a sample barcode.|A future sale price cannot be printed as the current shelf price without a dated label
+051|Assign counters by aisle and freeze an as-of snapshot. Offer blind count and separate recount for outliers.|A blank count is never interpreted as zero
+053|Compare old and new selling prices by channel. Flag low margins and overlapping campaigns before scheduling.|Existing accepted orders preserve the quoted price
+054|Show remaining lot quantity, current valuation, revised unit cost and journal impact. Require finance review.|No posted sale or closed period is silently rewritten
+055|Capture carrier service zones, pickup cutoffs, weight rounding, COD terms and a test-mode connection.|An unverified carrier cannot receive live shipments
+065|Provide held carts, customer lookup, scan-to-add, split tender and an uncertain-payment recovery panel.|A pending payment prevents a second charge and duplicate invoice
+066|List open tills, pending tenders, counted totals, exceptions and reviewer. Capture a signed close snapshot.|Unresolved payment attempts block final close
+073|Count opening denominations and compare with prior handover. Record who accepted the float.|A second opening on the same active till is rejected
+074|Record reason, cash source, amount, shift and receipt reference. Distinguish transfers from sales.|Cash in increases drawer balance without increasing revenue
+075|Capture withdrawal reason, recipient, destination safe and supervisor threshold. Show cash remaining.|An above-limit withdrawal stays pending until separate approval
+151|Within barcode printing, search existing contacts first. Offer minimal registration and separate optional loyalty consent.|Reprinting an existing customer label creates no duplicate profile
+152|Issue a random opaque label reference with masked preview and replacement history.|Replacing a lost label invalidates the previous identifier
+153|Map loyalty IDs, consent source, opening points and expiry dates. Preview duplicate contacts and point adjustments.|Unknown consent stays unset and re-import cannot double points
+154|Build a versioned question list with conditional follow-ups, anonymous mode and a completion preview.|Editing a published survey leaves historic responses readable
+156|Capture employee code, title, outlet assignment and employment dates. Offer account invitation separately.|Creating staff records grants no login permissions
+160|Build weekly shifts with availability, overlap warnings and coverage totals. Show changed assignments before publishing.|An overnight assignment conflicts with overlapping next-day shifts
+162|Import creditor balances by supplier, original invoice, due date and currency. Reconcile to the opening control total.|A mismatch prevents opening balances from posting
+163|Import outstanding customer invoices separately from deposits. Preview aging and unapplied credits.|Deposits cannot be counted as overdue customer debt
+164|Attach proof, purpose, category, fund, payee and approver. Show remaining petty cash.|The same receipt cannot fund a second posted expense
+166|Group approved unreimbursed vouchers by fund and prepare a replenishment summary.|Reimbursement restores the fund without booking the expense twice
+170|Issue an advance reference with payer, order, tender and remaining credit. Allow partial application.|An unapplied advance stays a liability
+173|Preview the customer debit, source invoice, reason and revised balance. Require linked approval.|The note cannot be posted twice against the same adjustment
+174|Connect a courier debit to a waybill and disputed charge. Track acceptance and later offset.|An unresolved dispute is excluded from automatic settlement
+175|Match billed deliveries by waybill and highlight rate, weight and COD discrepancies.|A duplicate carrier invoice is held for review
+177|Show unpaid supplier documents, credits and suggested allocations. Allow partial settlement.|An excess payment remains unapplied
+178|Clarify Return Associate with the merchant. Prototype a read-only link from supplier payments to return notes and credit balances.|No payment or credit is posted by linking a document
+179|Select approved bills by due date and currency. Preview payment batch totals and beneficiary changes.|A bill already in another pending batch is excluded
+180|Allocate receipts across customer invoices and display any remaining credit.|A partial receipt leaves the correct outstanding balance
+181|Match COD remittances against dispatch references, fees, returns and expected cash.|Unmatched remittances stay in suspense
+182|Clarify Return Associate on receipts separately. Show possible customer return credits and existing applications side by side.|A credit cannot simultaneously reduce an invoice and be refunded
+185|Version input quantities, units, scrap allowance, labor and overhead. Preview unit cost at planned yield.|Zero yield blocks cost calculation
+187|Invite an identity to named outlets and show effective grants before sending. Use expiring invitations.|An expired invite cannot create membership
+189|Start from a role template and compare proposed grants to the creator's delegation scope.|A user cannot grant a privilege they lack permission to delegate
+193|Show purpose, outlet, expiry and revocation. Use one-time enrollment with separate recovery.|Previously issued secrets cannot be retrieved from the list
+197|Show cache namespace, age and impacted storefronts. Allow only targeted invalidation with an audit reason.|Refreshing one tenant cannot evict another tenant's catalog
+198|Select a dataset, upload a versioned file, map columns and preview rejected rows. Route order files into the dedicated review queue.|Previewing order data never reserves inventory
+204|Compare local and remote catalog revisions. Show additions, price changes, removals and rejected items before publishing.|A retry sends only unresolved records and never duplicates remote items

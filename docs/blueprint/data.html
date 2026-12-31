@@ -1,0 +1,3919 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex · data</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#182b42;margin:30px auto;padding:0 5%;max-width:1080px}a{color:#006665}h1,h2,h3{line-height:1.2;scroll-margin:20px}h2{margin-top:44px;color:#12436a}p,li{max-width:82ch}div,pre{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:10px;text-align:left;border:1px solid #d8e4ed;vertical-align:top}th,pre{background:#edf5fa}pre{padding:18px}code{overflow-wrap:anywhere}tr:nth-child(even){background:#f6fafb}@media print{div,pre{overflow:visible}pre{white-space:pre-wrap}tr{break-inside:avoid}}</style><a href="README.html">Guide</a>　<a href="index.html">Page explorer</a><h1 id="postgresql-design-and-table-dictionary">PostgreSQL design and table dictionary</h1>
+<p>Proposed relational core for a shared database. <a href="schema.sql">Schema</a> · <a href="columns.csv">Column register</a>. Names below are logical entities. The live database was never inspected.</p>
+<pre><code class="language-mermaid">erDiagram
+ tenant ||--o{ outlet : owns
+ outlet ||--o{ warehouse : contains
+ warehouse ||--o{ bin : contains
+ bin ||--o{ stock_event : records
+ product ||--o{ sku : offers
+ sku ||--o{ stock_event : moves
+ purchase_order ||--o{ purchase_line : orders
+ purchase_line o|--o{ batch : supplies
+ receipt ||--o{ batch : receives
+ batch o|--o{ stock_event : traces
+ sales_order ||--|{ order_line : contains
+ order_line ||--o{ reservation : holds
+ order_line ||--o{ shipment_line : fulfills
+ shipment ||--o{ shipment_line : packs
+ shipment ||--o{ shipment_event : tracks
+ sales_order ||--o{ invoice : bills
+ invoice ||--o{ payment : collects
+ journal ||--|{ posting : balances
+ ledger_account ||--o{ posting : classifies
+ settlement ||--o{ allocation : applies
+</code></pre>
+<h2 id="data-contracts">Data contracts</h2>
+<ul>
+<li>ID is an internal UUID. Tenant-scoped business codes are separate. Composite foreign keys prevent cross-tenant references. A global hostname binds one site. Normalize hosts and verify ownership in a separate routing registry before resolving tenant context.</li>
+<li>Open a transaction with a non-owner role without BYPASSRLS. Resolve membership from a trusted identity service. Bind the verified tenant with transaction-local set_config, then check outlet and action permissions. Never use an unverified request header as the context. The policy trusts the application connection. Do not expose direct SQL access. No application grants are bundled.</li>
+<li>Require the same checks on jobs, reports, file paths, cache keys and webhook consumers. Include tenant in uniqueness and joins. Start each pooled transaction without inherited scope. Index hot tenant/date pairs first and measure query plans with realistic volumes.</li>
+<li>Store UTC instants, bucket by outlet IANA time zone, use half-open intervals. All amounts use exact decimal arithmetic. Default to one currency per organization until an exchange-rate ledger exists. Quantities use the SKU base unit. Disallow fractional pieces where appropriate.</li>
+<li>JSON fields carry validated, versioned data. Examples include size and color options, promotion conditions, presentation blocks, non-secret provider settings and sanitized audit changes. Keep remote credentials in a vault and persist a reference only. Never record password fields, bearer tokens or card details.</li>
+<li>Use immutable stock events and posted entries. Correct them with linked reversals. Archive used master data. Define retention by record class and local obligations before deleting records. Separate contact data from analytics and document any legally required retention.</li>
+</ul>
+<h2 id="required-work-beyond-the-sql-draft">Required work beyond the SQL draft</h2>
+<p>The DDL is a starting model. Add migrations for these requirements before corresponding releases.</p>
+<div><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Missing structures and constraints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Control plane</td>
+<td>Plan versions, subscription history, quota counters, audited support grants, verified domains, role and grant normalization, identity enrollment and revocation</td>
+</tr>
+<tr>
+<td>Catalog</td>
+<td>Category and tag joins, variant uniqueness, bundle components, price period exclusion per channel, voucher movements, tax profiles, serialized units, lot expiry and cost layers</td>
+</tr>
+<tr>
+<td>Commerce</td>
+<td>Cart sessions, checkout attempts, invoice lines with immutable product and tax snapshots, receipt numbering, returns to original tender, exchange linkage, item cost snapshots, reconciliation of reservations and movement sources</td>
+</tr>
+<tr>
+<td>Stock</td>
+<td>Separate staging and transit balances, issue and receive allocations per lot, document line deduplication, count approvals and units of measure</td>
+</tr>
+<tr>
+<td>Accounting</td>
+<td>Shift tender links, period locks, due schedules, reversal links, cheque clearance, attachment references, journal balance trigger and restricted posting procedures</td>
+</tr>
+<tr>
+<td>Web and customer</td>
+<td>Revision publication pointer, media links, consent and loyalty ledgers, funnel events, anonymous identity policy, saved addresses, redirect history and delivery zone rules</td>
+</tr>
+<tr>
+<td>Reports and system</td>
+<td>Quotation, booking, service and job documents, metric views, permission-filtered datasets, approval revisions, notification attempts, exports, scheduled jobs, import rows and API acknowledgements</td>
+</tr>
+</tbody>
+</table></div>
+<p>Enforce invariants across multiple rows in one transaction. Lock stock keys in sorted order before checking available balances, lock settlements before applying amounts, and reject unbalanced journal posting at commit. RLS alone does not enforce these rules.</p>
+<h2 id="tables">Tables</h2>
+<h3 id="tenant">tenant</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>slug</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique globally</td>
+</tr>
+<tr>
+<td>name</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>name</td>
+</tr>
+<tr>
+<td>currency</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>currency</td>
+</tr>
+<tr>
+<td>timezone</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>timezone</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="outlet">outlet</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>tenant_code</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique in tenant</td>
+</tr>
+<tr>
+<td>name</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>name</td>
+</tr>
+<tr>
+<td>timezone</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>timezone</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="membership">membership</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>outlet</td>
+<td>uuid</td>
+<td>yes</td>
+<td>outlet</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>identity_ref</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>identity ref</td>
+</tr>
+<tr>
+<td>role_name</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>role name</td>
+</tr>
+<tr>
+<td>capabilities</td>
+<td>jsonb</td>
+<td>yes</td>
+<td></td>
+<td>capabilities</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="entitlement">entitlement</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>feature</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique in tenant</td>
+</tr>
+<tr>
+<td>source</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>source</td>
+</tr>
+<tr>
+<td>effective_from</td>
+<td>timestamptz</td>
+<td>yes</td>
+<td></td>
+<td>effective from</td>
+</tr>
+<tr>
+<td>effective_until</td>
+<td>timestamptz</td>
+<td>no</td>
+<td></td>
+<td>effective until</td>
+</tr>
+<tr>
+<td>limits</td>
+<td>jsonb</td>
+<td>yes</td>
+<td></td>
+<td>limits</td>
+</tr>
+<tr>
+<td>enabled</td>
+<td>boolean</td>
+<td>yes</td>
+<td></td>
+<td>enabled</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="audit_event">audit_event</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>actor_ref</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>actor ref</td>
+</tr>
+<tr>
+<td>outlet</td>
+<td>uuid</td>
+<td>no</td>
+<td>outlet</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>action</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>action</td>
+</tr>
+<tr>
+<td>subject</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>subject</td>
+</tr>
+<tr>
+<td>snapshot</td>
+<td>jsonb</td>
+<td>yes</td>
+<td></td>
+<td>snapshot</td>
+</tr>
+<tr>
+<td>occurred_at</td>
+<td>timestamptz</td>
+<td>yes</td>
+<td></td>
+<td>occurred at</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="party">party</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>kind</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>kind</td>
+</tr>
+<tr>
+<td>code</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique in tenant</td>
+</tr>
+<tr>
+<td>name</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>name</td>
+</tr>
+<tr>
+<td>email</td>
+<td>text</td>
+<td>no</td>
+<td></td>
+<td>email</td>
+</tr>
+<tr>
+<td>phone</td>
+<td>text</td>
+<td>no</td>
+<td></td>
+<td>phone</td>
+</tr>
+<tr>
+<td>address</td>
+<td>jsonb</td>
+<td>yes</td>
+<td></td>
+<td>address</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="staff">staff</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>party</td>
+<td>uuid</td>
+<td>yes</td>
+<td>party</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>outlet</td>
+<td>uuid</td>
+<td>yes</td>
+<td>outlet</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>designation</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>designation</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="roster">roster</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>staff</td>
+<td>uuid</td>
+<td>yes</td>
+<td>staff</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>starts_at</td>
+<td>timestamptz</td>
+<td>yes</td>
+<td></td>
+<td>starts at</td>
+</tr>
+<tr>
+<td>ends_at</td>
+<td>timestamptz</td>
+<td>yes</td>
+<td></td>
+<td>ends at</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="product">product</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>code</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique in tenant</td>
+</tr>
+<tr>
+<td>title</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>title</td>
+</tr>
+<tr>
+<td>brand</td>
+<td>text</td>
+<td>no</td>
+<td></td>
+<td>brand</td>
+</tr>
+<tr>
+<td>category_path</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>category path</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+<tr>
+<td>attributes</td>
+<td>jsonb</td>
+<td>yes</td>
+<td></td>
+<td>attributes</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sku">sku</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>product</td>
+<td>uuid</td>
+<td>yes</td>
+<td>product</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>code</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique in tenant</td>
+</tr>
+<tr>
+<td>barcode</td>
+<td>text</td>
+<td>no</td>
+<td></td>
+<td>barcode</td>
+</tr>
+<tr>
+<td>options</td>
+<td>jsonb</td>
+<td>yes</td>
+<td></td>
+<td>options</td>
+</tr>
+<tr>
+<td>unit</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>unit</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="price">price</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>sku</td>
+<td>uuid</td>
+<td>yes</td>
+<td>sku</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>outlet</td>
+<td>uuid</td>
+<td>yes</td>
+<td>outlet</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>channel</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>channel</td>
+</tr>
+<tr>
+<td>amount</td>
+<td>numeric(19,4)</td>
+<td>yes</td>
+<td></td>
+<td>amount</td>
+</tr>
+<tr>
+<td>starts_at</td>
+<td>timestamptz</td>
+<td>yes</td>
+<td></td>
+<td>starts at</td>
+</tr>
+<tr>
+<td>ends_at</td>
+<td>timestamptz</td>
+<td>no</td>
+<td></td>
+<td>ends at</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="promotion">promotion</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>code</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique in tenant</td>
+</tr>
+<tr>
+<td>rules</td>
+<td>jsonb</td>
+<td>yes</td>
+<td></td>
+<td>rules</td>
+</tr>
+<tr>
+<td>starts_at</td>
+<td>timestamptz</td>
+<td>yes</td>
+<td></td>
+<td>starts at</td>
+</tr>
+<tr>
+<td>ends_at</td>
+<td>timestamptz</td>
+<td>yes</td>
+<td></td>
+<td>ends at</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="voucher">voucher</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>code_ref</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique in tenant</td>
+</tr>
+<tr>
+<td>initial_amount</td>
+<td>numeric(19,4)</td>
+<td>yes</td>
+<td></td>
+<td>initial amount</td>
+</tr>
+<tr>
+<td>remaining</td>
+<td>numeric(19,4)</td>
+<td>yes</td>
+<td></td>
+<td>remaining</td>
+</tr>
+<tr>
+<td>expires_at</td>
+<td>timestamptz</td>
+<td>yes</td>
+<td></td>
+<td>expires at</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="collection">collection</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>handle</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique in tenant</td>
+</tr>
+<tr>
+<td>title</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>title</td>
+</tr>
+<tr>
+<td>parent</td>
+<td>uuid</td>
+<td>no</td>
+<td>collection</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>rules</td>
+<td>jsonb</td>
+<td>yes</td>
+<td></td>
+<td>rules</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="collection_item">collection_item</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>collection</td>
+<td>uuid</td>
+<td>yes</td>
+<td>collection</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>product</td>
+<td>uuid</td>
+<td>yes</td>
+<td>product</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>position</td>
+<td>integer</td>
+<td>yes</td>
+<td></td>
+<td>position</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="site">site</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>hostname</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique globally</td>
+</tr>
+<tr>
+<td>theme</td>
+<td>jsonb</td>
+<td>yes</td>
+<td></td>
+<td>theme</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="media_asset">media_asset</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>storage_key</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique in tenant</td>
+</tr>
+<tr>
+<td>mime_type</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>mime type</td>
+</tr>
+<tr>
+<td>alt_text</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>alt text</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="content_revision">content_revision</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>site</td>
+<td>uuid</td>
+<td>yes</td>
+<td>site</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>path</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>path</td>
+</tr>
+<tr>
+<td>revision</td>
+<td>integer</td>
+<td>yes</td>
+<td></td>
+<td>revision</td>
+</tr>
+<tr>
+<td>body</td>
+<td>jsonb</td>
+<td>yes</td>
+<td></td>
+<td>body</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="merchandising">merchandising</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>site</td>
+<td>uuid</td>
+<td>yes</td>
+<td>site</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>product</td>
+<td>uuid</td>
+<td>yes</td>
+<td>product</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>section</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>section</td>
+</tr>
+<tr>
+<td>position</td>
+<td>integer</td>
+<td>yes</td>
+<td></td>
+<td>position</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="size_guide">size_guide</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>title</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>title</td>
+</tr>
+<tr>
+<td>measurements</td>
+<td>jsonb</td>
+<td>yes</td>
+<td></td>
+<td>measurements</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="product_guide">product_guide</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>product</td>
+<td>uuid</td>
+<td>yes</td>
+<td>product</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>guide</td>
+<td>uuid</td>
+<td>yes</td>
+<td>size_guide</td>
+<td>Scoped FK</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="warehouse">warehouse</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>outlet</td>
+<td>uuid</td>
+<td>yes</td>
+<td>outlet</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>code</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique in tenant</td>
+</tr>
+<tr>
+<td>name</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>name</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="bin">bin</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>warehouse</td>
+<td>uuid</td>
+<td>yes</td>
+<td>warehouse</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>code</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique in tenant</td>
+</tr>
+<tr>
+<td>name</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>name</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="purchase_order">purchase_order</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>supplier</td>
+<td>uuid</td>
+<td>yes</td>
+<td>party</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>warehouse</td>
+<td>uuid</td>
+<td>yes</td>
+<td>warehouse</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>number</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique in tenant</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+<tr>
+<td>ordered_at</td>
+<td>timestamptz</td>
+<td>yes</td>
+<td></td>
+<td>ordered at</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="purchase_line">purchase_line</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>purchase</td>
+<td>uuid</td>
+<td>yes</td>
+<td>purchase_order</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>sku</td>
+<td>uuid</td>
+<td>yes</td>
+<td>sku</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>qty</td>
+<td>numeric(18,4)</td>
+<td>yes</td>
+<td></td>
+<td>qty</td>
+</tr>
+<tr>
+<td>unit_cost</td>
+<td>numeric(19,4)</td>
+<td>yes</td>
+<td></td>
+<td>unit cost</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="receipt">receipt</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>supplier</td>
+<td>uuid</td>
+<td>yes</td>
+<td>party</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>warehouse</td>
+<td>uuid</td>
+<td>yes</td>
+<td>warehouse</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>number</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique in tenant</td>
+</tr>
+<tr>
+<td>invoice_ref</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>invoice ref</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+<tr>
+<td>received_at</td>
+<td>timestamptz</td>
+<td>yes</td>
+<td></td>
+<td>received at</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="batch">batch</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>receipt</td>
+<td>uuid</td>
+<td>yes</td>
+<td>receipt</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>purchase_line</td>
+<td>uuid</td>
+<td>no</td>
+<td>purchase_line</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>sku</td>
+<td>uuid</td>
+<td>yes</td>
+<td>sku</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>qty</td>
+<td>numeric(18,4)</td>
+<td>yes</td>
+<td></td>
+<td>qty</td>
+</tr>
+<tr>
+<td>unit_cost</td>
+<td>numeric(19,4)</td>
+<td>yes</td>
+<td></td>
+<td>unit cost</td>
+</tr>
+<tr>
+<td>expiry</td>
+<td>date</td>
+<td>no</td>
+<td></td>
+<td>expiry</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="stock_event">stock_event</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>bin</td>
+<td>uuid</td>
+<td>yes</td>
+<td>bin</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>sku</td>
+<td>uuid</td>
+<td>yes</td>
+<td>sku</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>batch</td>
+<td>uuid</td>
+<td>no</td>
+<td>batch</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>delta</td>
+<td>numeric(18,4)</td>
+<td>yes</td>
+<td></td>
+<td>delta</td>
+</tr>
+<tr>
+<td>reason</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>reason</td>
+</tr>
+<tr>
+<td>document_ref</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>document ref</td>
+</tr>
+<tr>
+<td>occurred_at</td>
+<td>timestamptz</td>
+<td>yes</td>
+<td></td>
+<td>occurred at</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="transfer">transfer</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>origin</td>
+<td>uuid</td>
+<td>yes</td>
+<td>bin</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>destination</td>
+<td>uuid</td>
+<td>yes</td>
+<td>bin</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+<tr>
+<td>number</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique in tenant</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="transfer_line">transfer_line</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>transfer</td>
+<td>uuid</td>
+<td>yes</td>
+<td>transfer</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>sku</td>
+<td>uuid</td>
+<td>yes</td>
+<td>sku</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>requested</td>
+<td>numeric(18,4)</td>
+<td>yes</td>
+<td></td>
+<td>requested</td>
+</tr>
+<tr>
+<td>dispatched</td>
+<td>numeric(18,4)</td>
+<td>yes</td>
+<td></td>
+<td>dispatched</td>
+</tr>
+<tr>
+<td>received</td>
+<td>numeric(18,4)</td>
+<td>yes</td>
+<td></td>
+<td>received</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="stock_count">stock_count</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>bin</td>
+<td>uuid</td>
+<td>yes</td>
+<td>bin</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+<tr>
+<td>cutoff</td>
+<td>timestamptz</td>
+<td>yes</td>
+<td></td>
+<td>cutoff</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="count_line">count_line</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>count_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>stock_count</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>sku</td>
+<td>uuid</td>
+<td>yes</td>
+<td>sku</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>expected</td>
+<td>numeric(18,4)</td>
+<td>yes</td>
+<td></td>
+<td>expected</td>
+</tr>
+<tr>
+<td>counted</td>
+<td>numeric(18,4)</td>
+<td>no</td>
+<td></td>
+<td>counted</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sales_order">sales_order</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>outlet</td>
+<td>uuid</td>
+<td>yes</td>
+<td>outlet</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>customer</td>
+<td>uuid</td>
+<td>no</td>
+<td>party</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>staff</td>
+<td>uuid</td>
+<td>no</td>
+<td>staff</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>number</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique in tenant</td>
+</tr>
+<tr>
+<td>channel</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>channel</td>
+</tr>
+<tr>
+<td>currency</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>currency</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+<tr>
+<td>placed_at</td>
+<td>timestamptz</td>
+<td>yes</td>
+<td></td>
+<td>placed at</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="order_line">order_line</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>order_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>sales_order</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>sku</td>
+<td>uuid</td>
+<td>yes</td>
+<td>sku</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>qty</td>
+<td>numeric(18,4)</td>
+<td>yes</td>
+<td></td>
+<td>qty</td>
+</tr>
+<tr>
+<td>unit_price</td>
+<td>numeric(19,4)</td>
+<td>yes</td>
+<td></td>
+<td>unit price</td>
+</tr>
+<tr>
+<td>discount</td>
+<td>numeric(19,4)</td>
+<td>yes</td>
+<td></td>
+<td>discount</td>
+</tr>
+<tr>
+<td>tax</td>
+<td>numeric(19,4)</td>
+<td>yes</td>
+<td></td>
+<td>tax</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="reservation">reservation</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>line_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>order_line</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>bin</td>
+<td>uuid</td>
+<td>yes</td>
+<td>bin</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>qty</td>
+<td>numeric(18,4)</td>
+<td>yes</td>
+<td></td>
+<td>qty</td>
+</tr>
+<tr>
+<td>expires_at</td>
+<td>timestamptz</td>
+<td>yes</td>
+<td></td>
+<td>expires at</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="invoice">invoice</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>order_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>sales_order</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>number</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique in tenant</td>
+</tr>
+<tr>
+<td>total</td>
+<td>numeric(19,4)</td>
+<td>yes</td>
+<td></td>
+<td>total</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+<tr>
+<td>issued_at</td>
+<td>timestamptz</td>
+<td>yes</td>
+<td></td>
+<td>issued at</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="payment">payment</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>invoice</td>
+<td>uuid</td>
+<td>yes</td>
+<td>invoice</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>method</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>method</td>
+</tr>
+<tr>
+<td>amount</td>
+<td>numeric(19,4)</td>
+<td>yes</td>
+<td></td>
+<td>amount</td>
+</tr>
+<tr>
+<td>provider_ref</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique in tenant</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+<tr>
+<td>paid_at</td>
+<td>timestamptz</td>
+<td>yes</td>
+<td></td>
+<td>paid at</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="return_note">return_note</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>invoice</td>
+<td>uuid</td>
+<td>no</td>
+<td>invoice</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>receipt</td>
+<td>uuid</td>
+<td>no</td>
+<td>receipt</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>reason</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>reason</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+<tr>
+<td>number</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique in tenant</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="return_line">return_line</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>note</td>
+<td>uuid</td>
+<td>yes</td>
+<td>return_note</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>item</td>
+<td>uuid</td>
+<td>no</td>
+<td>order_line</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>batch</td>
+<td>uuid</td>
+<td>no</td>
+<td>batch</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>qty</td>
+<td>numeric(18,4)</td>
+<td>yes</td>
+<td></td>
+<td>qty</td>
+</tr>
+<tr>
+<td>amount</td>
+<td>numeric(19,4)</td>
+<td>yes</td>
+<td></td>
+<td>amount</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="courier">courier</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>party</td>
+<td>uuid</td>
+<td>yes</td>
+<td>party</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>method</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>method</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="shipping_rate">shipping_rate</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>courier</td>
+<td>uuid</td>
+<td>yes</td>
+<td>courier</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>zone</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>zone</td>
+</tr>
+<tr>
+<td>first_kg</td>
+<td>numeric(19,4)</td>
+<td>yes</td>
+<td></td>
+<td>first kg</td>
+</tr>
+<tr>
+<td>extra_kg</td>
+<td>numeric(19,4)</td>
+<td>yes</td>
+<td></td>
+<td>extra kg</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="shipment">shipment</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>order_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>sales_order</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>courier</td>
+<td>uuid</td>
+<td>no</td>
+<td>courier</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>tracking_ref</td>
+<td>text</td>
+<td>no</td>
+<td></td>
+<td>tracking ref</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+<tr>
+<td>changed_at</td>
+<td>timestamptz</td>
+<td>yes</td>
+<td></td>
+<td>changed at</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="shipment_line">shipment_line</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>shipment</td>
+<td>uuid</td>
+<td>yes</td>
+<td>shipment</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>item</td>
+<td>uuid</td>
+<td>yes</td>
+<td>order_line</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>qty</td>
+<td>numeric(18,4)</td>
+<td>yes</td>
+<td></td>
+<td>qty</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="shipment_event">shipment_event</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>shipment</td>
+<td>uuid</td>
+<td>yes</td>
+<td>shipment</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>state</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>state</td>
+</tr>
+<tr>
+<td>occurred_at</td>
+<td>timestamptz</td>
+<td>yes</td>
+<td></td>
+<td>occurred at</td>
+</tr>
+<tr>
+<td>actor_ref</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>actor ref</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="cash_shift">cash_shift</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>outlet</td>
+<td>uuid</td>
+<td>yes</td>
+<td>outlet</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>staff</td>
+<td>uuid</td>
+<td>yes</td>
+<td>staff</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>opened_at</td>
+<td>timestamptz</td>
+<td>yes</td>
+<td></td>
+<td>opened at</td>
+</tr>
+<tr>
+<td>closed_at</td>
+<td>timestamptz</td>
+<td>no</td>
+<td></td>
+<td>closed at</td>
+</tr>
+<tr>
+<td>opening</td>
+<td>numeric(19,4)</td>
+<td>yes</td>
+<td></td>
+<td>opening</td>
+</tr>
+<tr>
+<td>actual</td>
+<td>numeric(19,4)</td>
+<td>no</td>
+<td></td>
+<td>actual</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="cash_event">cash_event</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>shift</td>
+<td>uuid</td>
+<td>yes</td>
+<td>cash_shift</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>kind</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>kind</td>
+</tr>
+<tr>
+<td>amount</td>
+<td>numeric(19,4)</td>
+<td>yes</td>
+<td></td>
+<td>amount</td>
+</tr>
+<tr>
+<td>ref</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique in tenant</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="ledger_account">ledger_account</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>code</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique in tenant</td>
+</tr>
+<tr>
+<td>name</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>name</td>
+</tr>
+<tr>
+<td>kind</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>kind</td>
+</tr>
+<tr>
+<td>currency</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>currency</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="journal">journal</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>outlet</td>
+<td>uuid</td>
+<td>yes</td>
+<td>outlet</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>source_ref</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique in tenant</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+<tr>
+<td>posted_at</td>
+<td>timestamptz</td>
+<td>no</td>
+<td></td>
+<td>posted at</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="posting">posting</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>journal</td>
+<td>uuid</td>
+<td>yes</td>
+<td>journal</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>account</td>
+<td>uuid</td>
+<td>yes</td>
+<td>ledger_account</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>party</td>
+<td>uuid</td>
+<td>no</td>
+<td>party</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>debit</td>
+<td>numeric(19,4)</td>
+<td>yes</td>
+<td></td>
+<td>debit</td>
+</tr>
+<tr>
+<td>credit</td>
+<td>numeric(19,4)</td>
+<td>yes</td>
+<td></td>
+<td>credit</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="bill">bill</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>supplier</td>
+<td>uuid</td>
+<td>yes</td>
+<td>party</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>number</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique in tenant</td>
+</tr>
+<tr>
+<td>total</td>
+<td>numeric(19,4)</td>
+<td>yes</td>
+<td></td>
+<td>total</td>
+</tr>
+<tr>
+<td>due_at</td>
+<td>date</td>
+<td>yes</td>
+<td></td>
+<td>due at</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="settlement">settlement</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>party</td>
+<td>uuid</td>
+<td>yes</td>
+<td>party</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>amount</td>
+<td>numeric(19,4)</td>
+<td>yes</td>
+<td></td>
+<td>amount</td>
+</tr>
+<tr>
+<td>method</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>method</td>
+</tr>
+<tr>
+<td>reference</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique in tenant</td>
+</tr>
+<tr>
+<td>occurred_at</td>
+<td>timestamptz</td>
+<td>yes</td>
+<td></td>
+<td>occurred at</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="allocation">allocation</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>settlement</td>
+<td>uuid</td>
+<td>yes</td>
+<td>settlement</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>bill</td>
+<td>uuid</td>
+<td>no</td>
+<td>bill</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>invoice</td>
+<td>uuid</td>
+<td>no</td>
+<td>invoice</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>amount</td>
+<td>numeric(19,4)</td>
+<td>yes</td>
+<td></td>
+<td>amount</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="cost_sheet">cost_sheet</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>sku</td>
+<td>uuid</td>
+<td>no</td>
+<td>sku</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>template_name</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>template name</td>
+</tr>
+<tr>
+<td>inputs</td>
+<td>jsonb</td>
+<td>yes</td>
+<td></td>
+<td>inputs</td>
+</tr>
+<tr>
+<td>output_qty</td>
+<td>numeric(18,4)</td>
+<td>yes</td>
+<td></td>
+<td>output qty</td>
+</tr>
+<tr>
+<td>total_cost</td>
+<td>numeric(19,4)</td>
+<td>yes</td>
+<td></td>
+<td>total cost</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="survey">survey</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>title</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>title</td>
+</tr>
+<tr>
+<td>questions</td>
+<td>jsonb</td>
+<td>yes</td>
+<td></td>
+<td>questions</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="response">response</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>survey</td>
+<td>uuid</td>
+<td>yes</td>
+<td>survey</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>customer</td>
+<td>uuid</td>
+<td>no</td>
+<td>party</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>answers</td>
+<td>jsonb</td>
+<td>yes</td>
+<td></td>
+<td>answers</td>
+</tr>
+<tr>
+<td>submitted_at</td>
+<td>timestamptz</td>
+<td>yes</td>
+<td></td>
+<td>submitted at</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="integration">integration</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>provider</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>provider</td>
+</tr>
+<tr>
+<td>config</td>
+<td>jsonb</td>
+<td>yes</td>
+<td></td>
+<td>config</td>
+</tr>
+<tr>
+<td>secret_ref</td>
+<td>text</td>
+<td>no</td>
+<td></td>
+<td>secret ref</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="mapping">mapping</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>integration</td>
+<td>uuid</td>
+<td>yes</td>
+<td>integration</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>sku</td>
+<td>uuid</td>
+<td>yes</td>
+<td>sku</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>remote_id</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>remote id</td>
+</tr>
+<tr>
+<td>sync_status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>sync status</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="payout">payout</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>integration</td>
+<td>uuid</td>
+<td>yes</td>
+<td>integration</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>order_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>sales_order</td>
+<td>Scoped FK</td>
+</tr>
+<tr>
+<td>remote_ref</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique in tenant</td>
+</tr>
+<tr>
+<td>gross</td>
+<td>numeric(19,4)</td>
+<td>yes</td>
+<td></td>
+<td>gross</td>
+</tr>
+<tr>
+<td>fees</td>
+<td>numeric(19,4)</td>
+<td>yes</td>
+<td></td>
+<td>fees</td>
+</tr>
+<tr>
+<td>refund</td>
+<td>numeric(19,4)</td>
+<td>yes</td>
+<td></td>
+<td>refund</td>
+</tr>
+<tr>
+<td>net</td>
+<td>numeric(19,4)</td>
+<td>yes</td>
+<td></td>
+<td>net</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="approval">approval</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>requester_ref</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>requester ref</td>
+</tr>
+<tr>
+<td>reviewer_ref</td>
+<td>text</td>
+<td>no</td>
+<td></td>
+<td>reviewer ref</td>
+</tr>
+<tr>
+<td>target_ref</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>target ref</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+<tr>
+<td>reason</td>
+<td>text</td>
+<td>no</td>
+<td></td>
+<td>reason</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="notification">notification</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>recipient_ref</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>recipient ref</td>
+</tr>
+<tr>
+<td>channel</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>channel</td>
+</tr>
+<tr>
+<td>template_name</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>template name</td>
+</tr>
+<tr>
+<td>scheduled_at</td>
+<td>timestamptz</td>
+<td>yes</td>
+<td></td>
+<td>scheduled at</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="report_definition">report_definition</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>kind</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>kind</td>
+</tr>
+<tr>
+<td>title</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>title</td>
+</tr>
+<tr>
+<td>definition</td>
+<td>jsonb</td>
+<td>yes</td>
+<td></td>
+<td>definition</td>
+</tr>
+<tr>
+<td>owner_ref</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>owner ref</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="preference">preference</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>scope_ref</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>scope ref</td>
+</tr>
+<tr>
+<td>setting</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>setting</td>
+</tr>
+<tr>
+<td>payload</td>
+<td>jsonb</td>
+<td>yes</td>
+<td></td>
+<td>payload</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="outbox">outbox</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>topic</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>topic</td>
+</tr>
+<tr>
+<td>dedupe_key</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique in tenant</td>
+</tr>
+<tr>
+<td>payload</td>
+<td>jsonb</td>
+<td>yes</td>
+<td></td>
+<td>payload</td>
+</tr>
+<tr>
+<td>status</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>status</td>
+</tr>
+<tr>
+<td>attempts</td>
+<td>integer</td>
+<td>yes</td>
+<td></td>
+<td>attempts</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="command_log">command_log</h3>
+<div><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Reference</th>
+<th>Meaning or scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid</td>
+<td>yes</td>
+<td></td>
+<td>Primary key</td>
+</tr>
+<tr>
+<td>tenant_id</td>
+<td>uuid</td>
+<td>yes</td>
+<td>tenant</td>
+<td>Isolation boundary</td>
+</tr>
+<tr>
+<td>actor_ref</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>actor ref</td>
+</tr>
+<tr>
+<td>request_key</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>Unique in tenant</td>
+</tr>
+<tr>
+<td>payload_digest</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>payload digest</td>
+</tr>
+<tr>
+<td>result_ref</td>
+<td>text</td>
+<td>yes</td>
+<td></td>
+<td>result ref</td>
+</tr>
+<tr>
+<td>created_at</td>
+<td>timestamptz</td>
+<td>yes</td>
+<td></td>
+<td>created at</td>
+</tr>
+</tbody>
+</table></div>
+<a href="README.html">Guide</a>　<a href="index.html">Page explorer</a></html>

@@ -1,0 +1,238 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex · surfaces</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#182b42;margin:30px auto;padding:0 5%;max-width:1080px}a{color:#006665}h1,h2,h3{line-height:1.2;scroll-margin:20px}h2{margin-top:44px;color:#12436a}p,li{max-width:82ch}div,pre{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:10px;text-align:left;border:1px solid #d8e4ed;vertical-align:top}th,pre{background:#edf5fa}pre{padding:18px}code{overflow-wrap:anywhere}tr:nth-child(even){background:#f6fafb}@media print{div,pre{overflow:visible}pre{white-space:pre-wrap}tr{break-inside:avoid}}</style><a href="README.html">Guide</a>　<a href="index.html">Page explorer</a><h1 id="product-scope-and-application-boundaries">Product scope and application boundaries</h1>
+<p>These are original proposals for Codex Software Solutions. Only the merchant reference was observed. All client names, examples and quantities in this pack are synthetic.</p>
+<h2 id="shared-platform">Shared platform</h2>
+<pre><code class="language-mermaid">flowchart LR
+  D[Platform staff] --&gt; C[Control portal]
+  M[Merchant staff] --&gt; A[Merchant admin and POS]
+  U[Shopper] --&gt; S[Storefront per domain]
+  C --&gt; P[Provisioning and entitlements]
+  A --&gt; B[Commerce services]
+  S --&gt; F[Public catalog and checkout boundary]
+  F --&gt; B
+  P --&gt; B
+  B --&gt; DB[(PostgreSQL)]
+  B --&gt; Q[Outbox worker]
+  Q --&gt; X[Private storage and providers]
+</code></pre>
+<p>Use separate browser origins, authentication audiences and session cookies. The public site serves only published content and authorized shopper data. Treat the control portal as a configuration authority. A developer account has no standing right to browse merchant records. A storefront deployment can vary by brand without forking inventory or order logic.</p>
+<h2 id="control-portal-screen-register">Control portal screen register</h2>
+<div><table>
+<thead>
+<tr>
+<th>ID and route</th>
+<th>Primary UI and fields</th>
+<th>Actions and acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C01 /organizations</td>
+<td>Search, ID, trading name, industry, plan, outlets, lifecycle, owner verification</td>
+<td>Create draft, invite owner, activate after verification. Duplicate slug fails.</td>
+</tr>
+<tr>
+<td>C02 /organizations/:id/outlets</td>
+<td>Branch code, time zone, currency, warehouses, staff count, default till</td>
+<td>Provision atomically against quota. Closing requires resolution of shifts, stock and open orders.</td>
+</tr>
+<tr>
+<td>C03 /plans</td>
+<td>Version, price interval, features, employee and outlet ceilings, effective date, trial</td>
+<td>Clone a plan, compare affected tenants and schedule. Existing subscriptions keep their version until migration.</td>
+</tr>
+<tr>
+<td>C04 /entitlements</td>
+<td>Feature rows with industry relevance, plan, add-on, override, dependency, effective result and reason</td>
+<td>Preview a change as a merchant role. Deny circular dependencies and require expiry on temporary access.</td>
+</tr>
+<tr>
+<td>C05 /sites</td>
+<td>Domain, proof status, certificate, theme, revision, last publish, environment</td>
+<td>Verify ownership before routing. Preview a draft, publish atomically and roll back to a prior revision.</td>
+</tr>
+<tr>
+<td>C06 /subscriptions</td>
+<td>Plan, cycle, contracted units, usage, credit, next renewal, status</td>
+<td>Preview invoice and scheduled change. Preserve records over quota and stop new allocations first.</td>
+</tr>
+<tr>
+<td>C07 /support</td>
+<td>Ticket, reason, tenant approval, allowed fields, duration, audit link</td>
+<td>Grant time-limited read access, expose a visible support banner, revoke immediately on expiry. No password sharing.</td>
+</tr>
+<tr>
+<td>C08 /operations</td>
+<td>Tenant health, webhook failures, worker backlog, release cohort, backup age</td>
+<td>Inspect redacted traces. Requeue one safe job using its original idempotency key.</td>
+</tr>
+<tr>
+<td>C09 /audit</td>
+<td>Actor, tenant, object, change summary, reason, timestamp, correlation</td>
+<td>Search historical changes. Separate export permission. No inline mutation.</td>
+</tr>
+<tr>
+<td>C10 /releases</td>
+<td>Build, affected modules, dependencies, staging results, adoption and rollback</td>
+<td>Canary by tenant cohort with rollback gates. Disabling a feature must retain historical read access.</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-text">Organization / Example Apparel       Active      Business v3
+Outlets   Modules   Storefront   Billing   Access history
+Feature      Plan    Add-on    Override    Effective     Reason
+Size guide    Yes      —         —            On         Fashion
+Accounting    No      Yes        —            On         Contract
+Outlet quota   3       0         +1           4          Until date
+Preview effect on staff            Review scheduled change
+</code></pre>
+<h2 id="merchant-onboarding">Merchant onboarding</h2>
+<p>Resolve organization code, authenticate identity, then offer only assigned branches. Branch code can preselect an allowed outlet. Return generic sign-in errors and require step-up authentication for privileged users. The setup checklist covers local currency and tax rules, payment methods, stock locations, staff grants, catalog, opening balances, test receipt and domain. Use a sandbox tenant for test transactions.</p>
+<h2 id="storefront-register">Storefront register</h2>
+<div><table>
+<thead>
+<tr>
+<th>ID and route</th>
+<th>Visible components</th>
+<th>Rules and failure states</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S01 /</td>
+<td>Brand header, search, banner, curated sections, collections, footer policies</td>
+<td>Render published revision only. Suppress unavailable sections and use responsive images with alt text.</td>
+</tr>
+<tr>
+<td>S02 /collections/:handle</td>
+<td>Breadcrumb, facet counts, price range, sizes, color, availability, sort and paginated cards</td>
+<td>Shareable filters. Reset impossible combinations. Exclude archived products and unpublished prices.</td>
+</tr>
+<tr>
+<td>S03 /search</td>
+<td>Query, suggestions, recent terms, matching products and categories</td>
+<td>Debounce, cancel stale responses, avoid private SKU metadata, suggest alternatives on no match.</td>
+</tr>
+<tr>
+<td>S04 /products/:slug</td>
+<td>Image gallery, variant selectors, price, offer, size guide, delivery estimate and stock state</td>
+<td>Require a valid variant. Update image, price and availability together. Never expose unit cost.</td>
+</tr>
+<tr>
+<td>S05 /cart</td>
+<td>SKU rows, edit quantity, voucher, subtotal, delivery estimate and checkout</td>
+<td>Server reprices and explains differences. Adding to cart alone does not reserve stock.</td>
+</tr>
+<tr>
+<td>S06 /checkout</td>
+<td>Guest or account, contact, address, method, delivery quote, tax, total, consent</td>
+<td>Validate address and inventory before reservation. Reconfirm any changed total.</td>
+</tr>
+<tr>
+<td>S07 /payment</td>
+<td>Provider-hosted fields or redirect, reference and status</td>
+<td>Never handle raw card credentials. Pending redirects poll the existing attempt. A browser redirect cannot mark an order paid.</td>
+</tr>
+<tr>
+<td>S08 /orders/:id</td>
+<td>Confirmation, line summary, shipment milestones, tracking link and support</td>
+<td>Require owner or expiring scoped access. Split shipments show separate tracking.</td>
+</tr>
+<tr>
+<td>S09 /account</td>
+<td>Profile, addresses, preferences, loyalty, previous orders</td>
+<td>Reauthenticate for sensitive edits and separate marketing consent from checkout.</td>
+</tr>
+<tr>
+<td>S10 /returns</td>
+<td>Eligible items, maximum quantity, reason, preferred remedy, instructions</td>
+<td>Validate policy and previously returned quantity. Requesting a return does not issue credit.</td>
+</tr>
+<tr>
+<td>S11 /articles/:slug</td>
+<td>Title, published date, sanitized body, related products, metadata</td>
+<td>Return a safe unavailable page for drafts. Keep canonical URLs and redirects on slug change.</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-text">Brand           Search products                 Account   Cart
+Home / Collection / Product
+Main image     Product title          Price and offer
+Thumbnails     Color swatches         Size guide
+               Available sizes        Delivery estimate
+               Quantity               Add to cart
+Details        Materials              Returns policy
+</code></pre>
+<p>Mobile places gallery first, then price and selection, with a sticky cart action. Use brand tokens for typography, colors and imagery. Preserve accessible contrast, checkout semantics and keyboard controls across themes.</p>
+<h2 id="industry-and-commercial-design">Industry and commercial design</h2>
+<div><table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Starter</th>
+<th>Business</th>
+<th>Professional</th>
+<th>Enterprise</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Users, outlet scoping, audit, accessibility and backups</td>
+<td>Included</td>
+<td>Included</td>
+<td>Included</td>
+<td>Included</td>
+</tr>
+<tr>
+<td>Product, inventory, till, basic sales and returns</td>
+<td>Included</td>
+<td>Included</td>
+<td>Included</td>
+<td>Included</td>
+</tr>
+<tr>
+<td>Branded web catalog and basic checkout</td>
+<td>Included</td>
+<td>Included</td>
+<td>Included</td>
+<td>Included</td>
+</tr>
+<tr>
+<td>Transfers, purchase workflow and dispatch</td>
+<td>Optional</td>
+<td>Included</td>
+<td>Included</td>
+<td>Included</td>
+</tr>
+<tr>
+<td>Advanced analytics, loyalty, scheduled messaging</td>
+<td>Optional</td>
+<td>Optional</td>
+<td>Included</td>
+<td>Included</td>
+</tr>
+<tr>
+<td>Accounting, costing, marketplace reconciliation</td>
+<td>Optional</td>
+<td>Optional</td>
+<td>Included</td>
+<td>Included</td>
+</tr>
+<tr>
+<td>Custom reports, corporate SSO and automation</td>
+<td>By contract</td>
+<td>By contract</td>
+<td>Optional</td>
+<td>Included</td>
+</tr>
+<tr>
+<td>Illustrative outlets / staff</td>
+<td>1 / 3</td>
+<td>3 / 15</td>
+<td>10 / 50</td>
+<td>Contract</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use industry presets to select defaults. Fashion uses size/color matrices, collections and guides. Bakery needs recipes, yield loss, production batches, expiries and pickup slots. Phone retail needs serialized units, warranty and repair history. Grocery needs variable weights, tare, price scales and expiry rotation. The latter three require additional discovery and schema extensions. Project boards, Scrum and full payroll are future modules outside this evidence set.</p>
+<p>Effective access requires an active organization, valid membership, permitted outlet, applicable module, enabled dependencies, purchased or approved access, role grant and object-state checks. Explicit denies win. Evaluate quotas atomically when allocating resources. Enforce in APIs, workers and exports. Show owners the disabling reason without exposing another tenant's configuration.</p>
+<a href="README.html">Guide</a>　<a href="index.html">Page explorer</a></html>

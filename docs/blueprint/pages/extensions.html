@@ -1,0 +1,184 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex · extensions</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#182b42;margin:30px auto;padding:0 5%;max-width:1080px}a{color:#006665}h1,h2,h3{line-height:1.2;scroll-margin:20px}h2{margin-top:44px;color:#12436a}p,li{max-width:82ch}div,pre{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:10px;text-align:left;border:1px solid #d8e4ed;vertical-align:top}th,pre{background:#edf5fa}pre{padding:18px}code{overflow-wrap:anywhere}tr:nth-child(even){background:#f6fafb}@media print{div,pre{overflow:visible}pre{white-space:pre-wrap}tr{break-inside:avoid}}</style><a href="../README.html">Guide</a>　<a href="../index.html">Page explorer</a><h1 id="proposed-additions-to-the-merchant-portal">Proposed additions to the merchant portal</h1>
+<p><a href="../research.html">Research and attribution</a> · <a href="../channels.html">Channel workflows</a> · <a href="../README.html">Handbook</a></p>
+<p>These are new Codex proposals. P1 is the first channel pilot, P2 follows operational validation, P3 requires further domain research. The tables shown are existing dependencies. Additional storage is described in the channel guide.</p>
+<h2 id="x01-order-import-center">X01 · Order import center</h2>
+<p>P1 · Customer service · <a href="../ui.html#import">Import</a> · <a href="../index.html#X01">Open specification</a></p>
+<p>Accept a CSV or authorized channel feed. Map source columns and group lines by order. Show new, unchanged, conflicting and rejected groups.</p>
+<ul>
+<li>Fields — Source, external order ID, date, outlet, currency, lines, errors</li>
+<li>Existing data dependencies — command_log sales_order order_line</li>
+<li>Related audit IDs — 198 069 070</li>
+<li>Acceptance — Replaying a file creates no duplicate orders or reservations.</li>
+</ul>
+<h2 id="x02-order-matching-and-exceptions">X02 · Order matching and exceptions</h2>
+<p>P1 · Customer service · <a href="../ui.html#queue">Queue</a> · <a href="../index.html#X02">Open specification</a></p>
+<p>Compare source values with current prices and SKU aliases. Resolve ambiguous matches, preserve the original data and revalidate the entire order.</p>
+<ul>
+<li>Fields — Source row, proposed SKU, variant, quantity, contact match, price gap, resolution</li>
+<li>Existing data dependencies — sku sales_order party</li>
+<li>Related audit IDs — 017 031 070</li>
+<li>Acceptance — One invalid line blocks the whole order but allows unrelated valid orders through.</li>
+</ul>
+<h2 id="x03-whatsapp-team-inbox">X03 · WhatsApp team inbox</h2>
+<p>P1 · Customer service · <a href="../ui.html#queue">Queue</a> · <a href="../index.html#X03">Open specification</a></p>
+<p>Assign conversations, distinguish private notes from customer replies and preview the recipient before sending. Capture provider delivery outcomes.</p>
+<ul>
+<li>Fields — Channel, contact mask, assignee, unread count, linked order, last activity</li>
+<li>Existing data dependencies — integration party notification</li>
+<li>Related audit IDs — 150 194 209</li>
+<li>Acceptance — Concurrent agents see ownership changes and private notes never enter the send queue.</li>
+</ul>
+<h2 id="x04-whatsapp-order-capture">X04 · WhatsApp order capture</h2>
+<p>P1 · Customer service · <a href="../ui.html#entry">Entry</a> · <a href="../index.html#X04">Open specification</a></p>
+<p>Convert selected messages into a reviewable draft. Highlight uncertain quantities, missing details and changed prices before presenting a confirmation summary.</p>
+<ul>
+<li>Fields — Message reference, product match, size, color, quantity, price, address, confidence</li>
+<li>Existing data dependencies — sales_order order_line sku</li>
+<li>Related audit IDs — 069 070 150</li>
+<li>Acceptance — Text or a forwarded post alone never issues an invoice or reduces stock.</li>
+</ul>
+<h2 id="x05-whatsapp-stock-lookup-and-alerts">X05 · WhatsApp stock lookup and alerts</h2>
+<p>P1 · Stock controller · <a href="../ui.html#list">List</a> · <a href="../index.html#X05">Open specification</a></p>
+<p>Allow authenticated staff to query availability and opt into low-stock alerts. Customer replies show public availability only.</p>
+<ul>
+<li>Fields — SKU, variant, authorized outlet, available, threshold, timestamp, audience</li>
+<li>Existing data dependencies — stock_event reservation notification</li>
+<li>Related audit IDs — 031 033 194</li>
+<li>Acceptance — Unknown senders cannot access internal stock levels or supplier cost.</li>
+</ul>
+<h2 id="x06-whatsapp-stock-requests">X06 · WhatsApp stock requests</h2>
+<p>P2 · Stock controller · <a href="../ui.html#queue">Queue</a> · <a href="../index.html#X06">Open specification</a></p>
+<p>Turn a staff message into a proposed transfer or count review. Require signed-in confirmation and independent approval in the admin app.</p>
+<ul>
+<li>Fields — Request type, SKU, location, delta, reason, requester, expiry, decision</li>
+<li>Existing data dependencies — approval stock_event transfer</li>
+<li>Related audit IDs — 034 035 051 208</li>
+<li>Acceptance — Duplicate messages or stale approvals produce no additional movement.</li>
+</ul>
+<h2 id="x07-message-templates-and-consent">X07 · Message templates and consent</h2>
+<p>P1 · Web editor · <a href="../ui.html#studio">Studio</a> · <a href="../index.html#X07">Open specification</a></p>
+<p>Preview order confirmations, dispatch updates and stock alerts. Separate transactional and promotional preferences. Recheck current eligibility on dispatch.</p>
+<ul>
+<li>Fields — Channel, locale, purpose, variables, consent source, status, sample</li>
+<li>Existing data dependencies — preference notification outbox</li>
+<li>Related audit IDs — 194 209 210 211</li>
+<li>Acceptance — Opt-out cancels queued promotional sends without erasing the audit record.</li>
+</ul>
+<h2 id="x08-social-post-to-product-mapping">X08 · Social post to product mapping</h2>
+<p>P2 · Merchandiser · <a href="../ui.html#list">List</a> · <a href="../index.html#X08">Open specification</a></p>
+<p>Map a shared link or campaign code to sellable variants. Show availability and require explicit selection when the post includes multiple items.</p>
+<ul>
+<li>Fields — Post reference, source, campaign, SKU, variant, valid dates, visibility</li>
+<li>Existing data dependencies — mapping sku collection</li>
+<li>Related audit IDs — 003 013 023 204</li>
+<li>Acceptance — A deleted post or expired campaign cannot silently substitute an item.</li>
+</ul>
+<h2 id="x09-warehouse-routing-and-split-orders">X09 · Warehouse routing and split orders</h2>
+<p>P2 · Dispatcher · <a href="../ui.html#queue">Queue</a> · <a href="../index.html#X09">Open specification</a></p>
+<p>Compare single and split fulfillment against availability, delivery zone and cutoffs. Explain the choice and keep overrides auditable.</p>
+<ul>
+<li>Fields — Order, eligible sites, coverage, parcels, cost, promised date, override</li>
+<li>Existing data dependencies — warehouse reservation shipment</li>
+<li>Related audit IDs — 038 059 061</li>
+<li>Acceptance — Splitting a line across outlets never reserves more than the requested units.</li>
+</ul>
+<h2 id="x10-replenishment-recommendations">X10 · Replenishment recommendations</h2>
+<p>P2 · Stock controller · <a href="../ui.html#board">Board</a> · <a href="../index.html#X10">Open specification</a></p>
+<p>Estimate demand over lead time and flag stockout risks. Explain missing history and allow reviewed PO drafts only.</p>
+<ul>
+<li>Fields — SKU, sales velocity, lead time, safety units, inbound, suggested quantity</li>
+<li>Existing data dependencies — stock_event purchase_line reservation</li>
+<li>Related audit IDs — 028 031 093</li>
+<li>Acceptance — Confirmed inbound supply reduces suggested order quantity exactly once.</li>
+</ul>
+<h2 id="x11-crm-leads-and-follow-ups">X11 · CRM leads and follow-ups</h2>
+<p>P2 · Customer service · <a href="../ui.html#queue">Queue</a> · <a href="../index.html#X11">Open specification</a></p>
+<p>Convert an inquiry to a follow-up task and link the resulting order without duplicating customer profiles.</p>
+<ul>
+<li>Fields — Lead, source, owner, stage, next task, consent, linked order</li>
+<li>Existing data dependencies — party staff notification</li>
+<li>Related audit IDs — 150 155 211</li>
+<li>Acceptance — A closed lead stops reminders and preserves conversion history.</li>
+</ul>
+<h2 id="x12-loyalty-and-reward-ledger">X12 · Loyalty and reward ledger</h2>
+<p>P2 · Customer service · <a href="../ui.html#list">List</a> · <a href="../index.html#X12">Open specification</a></p>
+<p>Show a chronological ledger with reversal links, point expiry and import provenance.</p>
+<ul>
+<li>Fields — Customer, event, source, earned, redeemed, expired, balance</li>
+<li>Existing data dependencies — party voucher invoice</li>
+<li>Related audit IDs — 016 086 153</li>
+<li>Acceptance — Returning qualifying items reverses only the points actually awarded.</li>
+</ul>
+<h2 id="x13-promotion-simulator">X13 · Promotion simulator</h2>
+<p>P2 · Merchandiser · <a href="../ui.html#studio">Studio</a> · <a href="../index.html#X13">Open specification</a></p>
+<p>Compare rules with synthetic baskets and show why each offer qualifies. Recalculate after changing payment method.</p>
+<ul>
+<li>Fields — Basket, channel, gateway, eligibility, stacking, savings, expected margin</li>
+<li>Existing data dependencies — promotion price payment</li>
+<li>Related audit IDs — 024 085 195</li>
+<li>Acceptance — Preview creates no vouchers and cannot consume redemption limits.</li>
+</ul>
+<h2 id="x14-ai-catalog-draft-review">X14 · AI catalog draft review</h2>
+<p>P3 · Merchandiser · <a href="../ui.html#studio">Studio</a> · <a href="../index.html#X14">Open specification</a></p>
+<p>Draft titles and descriptions from approved inputs. Highlight unsupported claims and show an explicit approval diff.</p>
+<ul>
+<li>Fields — Source images, supplied facts, proposed copy, missing attributes, reviewer</li>
+<li>Existing data dependencies — product sku media_asset</li>
+<li>Related audit IDs — 002 014 015</li>
+<li>Acceptance — Generated content cannot change price, stock or live visibility.</li>
+</ul>
+<h2 id="x15-quotation-and-conversion-desk">X15 · Quotation and conversion desk</h2>
+<p>P2 · Customer service · <a href="../ui.html#entry">Entry</a> · <a href="../index.html#X15">Open specification</a></p>
+<p>Version quotes and reprice expired offers. Convert the accepted revision into an order once.</p>
+<ul>
+<li>Fields — Quote, revision, customer, valid until, items, total, converted order</li>
+<li>Existing data dependencies — sales_order price party</li>
+<li>Related audit IDs — 095 096 070</li>
+<li>Acceptance — Unaccepted quotes never count as revenue.</li>
+</ul>
+<h2 id="x16-service-jobs-and-warranty">X16 · Service jobs and warranty</h2>
+<p>P3 · Customer service · <a href="../ui.html#queue">Queue</a> · <a href="../index.html#X16">Open specification</a></p>
+<p>Record device custody, repair estimate, authorization and parts issued. Track booking cancellations independently.</p>
+<ul>
+<li>Fields — Job, serial, warranty, intake condition, technician, parts, approval, collection</li>
+<li>Existing data dependencies — party sku staff</li>
+<li>Related audit IDs — 097 098 144</li>
+<li>Acceptance — A refused estimate cannot become a billable repair.</li>
+</ul>
+<h2 id="x17-production-and-batch-yield">X17 · Production and batch yield</h2>
+<p>P3 · Stock controller · <a href="../ui.html#entry">Entry</a> · <a href="../index.html#X17">Open specification</a></p>
+<p>Consume ingredient lots and record finished batches with traceability, waste and yield variance.</p>
+<ul>
+<li>Fields — Recipe revision, input lots, target, actual yield, waste, expiry, unit cost</li>
+<li>Existing data dependencies — cost_sheet batch stock_event</li>
+<li>Related audit IDs — 029 183 184 185</li>
+<li>Acceptance — A failed batch posting rolls back both consumption and output.</li>
+</ul>
+<h2 id="x18-channel-sync-recovery">X18 · Channel sync recovery</h2>
+<p>P1 · Tenant administrator · <a href="../ui.html#queue">Queue</a> · <a href="../index.html#X18">Open specification</a></p>
+<p>Inspect failed order imports, product syncs and message deliveries. Compare source versions before replaying a specific operation.</p>
+<ul>
+<li>Fields — Provider, resource, event ID, version, attempt, error, next retry</li>
+<li>Existing data dependencies — integration mapping outbox command_log</li>
+<li>Related audit IDs — 201 204 205 207</li>
+<li>Acceptance — Replaying an older event cannot overwrite a more recent acknowledged version.</li>
+</ul>
+<h2 id="x19-booking-and-deposit-calendar">X19 · Booking and deposit calendar</h2>
+<p>P3 · Customer service · <a href="../ui.html#entry">Entry</a> · <a href="../index.html#X19">Open specification</a></p>
+<p>Reserve a time slot, apply a deposit to the final invoice and separately authorize any cancellation refund.</p>
+<ul>
+<li>Fields — Booking, resource, time slot, deposit, cancellation policy, refund status</li>
+<li>Existing data dependencies — party staff settlement</li>
+<li>Related audit IDs — 144 145 170</li>
+<li>Acceptance — Concurrent reservations cannot occupy the same exclusive slot.</li>
+</ul>
+<h2 id="x20-cash-on-delivery-exceptions">X20 · Cash on delivery exceptions</h2>
+<p>P2 · Accountant · <a href="../ui.html#reconcile">Reconcile</a> · <a href="../index.html#X20">Open specification</a></p>
+<p>Match remittances to delivered shipments and investigate missing, partial or duplicate collections.</p>
+<ul>
+<li>Fields — Waybill, expected collection, courier fee, amount received, shortfall, owner</li>
+<li>Existing data dependencies — shipment settlement allocation</li>
+<li>Related audit IDs — 062 063 174 181</li>
+<li>Acceptance — Delivery alone never marks a COD invoice paid.</li>
+</ul>
+<a href="../README.html">Guide</a>　<a href="../index.html">Page explorer</a></html>

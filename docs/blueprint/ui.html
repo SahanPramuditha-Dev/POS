@@ -1,0 +1,123 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex · ui</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#182b42;margin:30px auto;padding:0 5%;max-width:1080px}a{color:#006665}h1,h2,h3{line-height:1.2;scroll-margin:20px}h2{margin-top:44px;color:#12436a}p,li{max-width:82ch}div,pre{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:10px;text-align:left;border:1px solid #d8e4ed;vertical-align:top}th,pre{background:#edf5fa}pre{padding:18px}code{overflow-wrap:anywhere}tr:nth-child(even){background:#f6fafb}@media print{div,pre{overflow:visible}pre{white-space:pre-wrap}tr{break-inside:avoid}}</style><a href="README.html">Guide</a>　<a href="index.html">Page explorer</a><h1 id="merchant-ui-specification">Merchant UI specification</h1>
+<p>Proposed original screens for the merchant app. See <a href="pages.csv">page register</a> for field order, scope and checks. See <a href="surfaces.html">other applications</a> for the developer portal and shopping site.</p>
+<h2 id="shell">Shell</h2>
+<p>Use a 248 px left rail, 64 px contextual header and 24 px page gutters at 1280 px and above. Collapse the rail to a labeled drawer below 1024 px. Below 720 px use 16 px gutters, a single-column form, and a bottom action bar that clears the virtual keyboard. Keep tenant, active outlet and currency visible during any operation. Switching outlet with a draft asks whether to keep it in the old outlet or discard it. Never silently carry draft prices across outlets.</p>
+<p>Use Segoe UI with system sans fallback. Title 28/34 semibold, section 20/28, body 16/24, table 14/20 with tabular numerals. Use #122C45 for navigation, #182B42 for text, #006665 for primary actions, #EDF8F8 for selected rows, #FFFFFF for surfaces and #A02532 for errors. Pair color with text and an icon. Use a 4 px spacing unit. Reserve red for irreversible actions and failed validation.</p>
+<h2 id="shared-table-contract">Shared table contract</h2>
+<div><table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scope</td>
+<td>Show outlet, channel, date range, time zone and active filter chips above results. Default to the least broad authorized scope.</td>
+</tr>
+<tr>
+<td>Search</td>
+<td>Enter runs search. Debounce suggestions by 300 ms. Hide restricted suggestions. Clear resets query, page and selection.</td>
+</tr>
+<tr>
+<td>Sorting</td>
+<td>Header toggle cycles ascending and descending. Secondary key is stable ID. Return the sort key in the opaque cursor.</td>
+</tr>
+<tr>
+<td>Paging</td>
+<td>25 rows by default with 50 and 100 options. Retain filters on returning from details. Reset cursor on filter changes.</td>
+</tr>
+<tr>
+<td>Selection</td>
+<td>Header checkbox selects only the loaded page. Announce selected count. Across-results actions require explicit scope and a server snapshot.</td>
+</tr>
+<tr>
+<td>Columns</td>
+<td>Sticky identifier, sticky headers, optional column picker. Keep totals and status visible. Use a scrollable region on narrow screens or a summary row with details.</td>
+</tr>
+<tr>
+<td>Data types</td>
+<td>Left-align text and identifiers, right-align decimals. Preserve leading zeros. Show ISO currency in header. Distinguish unknown, zero and redacted values. Display local time with zone on hover and keyboard focus.</td>
+</tr>
+<tr>
+<td>Footer</td>
+<td>Label page subtotals and filtered grand totals separately. Recompute over the same snapshot and only permitted rows.</td>
+</tr>
+<tr>
+<td>Row actions</td>
+<td>Named buttons include record reference for screen readers. Separate inspect, edit, archive and destructive actions. Show references blocking archival.</td>
+</tr>
+<tr>
+<td>Export</td>
+<td>Independent permission, same filter snapshot and redaction as the table. Include generated time, currency and scope. Escape spreadsheet formulas in untrusted text. Short-lived private download.</td>
+</tr>
+<tr>
+<td>History</td>
+<td>Actor, timestamp, previous state, next state, reason and correlation ID. Never link to raw secrets or replay a write.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="state-and-accessibility-contract">State and accessibility contract</h2>
+<ul>
+<li>Loading keeps filter controls available, announces busy status and suppresses stale results. Discard out-of-order responses. Show last successful refresh when offline.</li>
+<li>First-use empty states explain the first permitted action. A filtered empty state offers Clear filters. A denied state gives no record counts. Failure retains inputs and provides a trace reference and safe retry.</li>
+<li>Label every field. Mark required status in text. Errors appear beside inputs and in a linked summary. Keep focus on the first invalid field after review. An unresolved conflict offers compare and reload, never silent overwrite.</li>
+<li>Tab order follows reading order. Use real table headers, skip links, visible focus, live status announcements, keyboard alternatives to dragging, 44 px touch targets, 200% zoom checks and reduced-motion support.</li>
+<li>Confirm posting, refunds, publication, financial close, imports and destructive changes with outlet, count, amount and consequences. Disable repeated clicks while pending. The server must also deduplicate.</li>
+<li>Do not automatically open a setup form from a list link. For an unconfigured integration show its status and a separate permission-checked setup action.</li>
+</ul>
+<h2 id="board">Board</h2>
+<pre><code class="language-text">Sales overview               Outlet v   Channels v   Date v
+Net sales     Orders       Average ticket     Available units
+Hourly sales vs previous period       | Exceptions by age
+Channel / Orders / Revenue / Share    | Top products
+New &gt; Picking &gt; Packing &gt; Sent &gt; Delivered     Returns / Voids
+</code></pre>
+<p>Select a comparison of equal duration and identify partial periods. Charts have readable tabular equivalents. An exception opens the queue with the date and outlet preserved. Never treat missing cost as zero profit.</p>
+<h2 id="list">List</h2>
+<pre><code class="language-text">Active products                              Add product
+Search code or name     Category v     Status v    Columns
+[ ] SKU       Title        Variants    Available   State    …
+[ ] A-001     Linen tee    4                   8   Active   …
+1 selected     Archive selection             Previous / Next
+</code></pre>
+<p>Show record summary, dependency warnings and change history in the detail drawer. Keep edit mode explicit. On mobile place SKU and state on the first line and stock and price below.</p>
+<h2 id="entry">Entry</h2>
+<pre><code class="language-text">Goods receipt · Draft           Receiving outlet / Warehouse
+Supplier *      Purchase order       Invoice ref *      Date
+SKU     Ordered    Already received    Receiving    Bin   Cost
+Add line                  Discrepancies         Receipt total
+Save draft                             Review receipt
+</code></pre>
+<p>Validate dependencies in parent-to-child order. A changed warehouse invalidates bins. Show expected and actual values before posting. Unsaved edits survive validation errors. Posted documents are read-only.</p>
+<h2 id="checkout">Checkout</h2>
+<pre><code class="language-text">Outlet / Till / Open shift / Operator             Connectivity
+Scan barcode or find item            Customer / Walk-in
+Item       Qty   Price   Discount    Subtotal
+                                      Tax / Delivery / Total
+Hold bill   Resume held               Take payment
+                                      Tender / Paid / Balance
+</code></pre>
+<p>Keep scanner focus only in scan mode. An unknown code preserves the cart. Offer explicit quantity control and price override with reason. Switching to tender freezes totals. Display pending, failed or confirmed status separately. A timeout offers Check payment status. Print only after confirmation. On mobile use Cart and Payment steps with a persistent amount due.</p>
+<h2 id="queue">Queue</h2>
+<p>Show numbered state tabs with counts, oldest first, age text, courier and assigned operator. A scan highlights the matching row. Show mismatches inline. Review selected IDs and proposed transitions. Invalid rows stay selected with reasons. A returned parcel first goes to inspection. See <a href="workflows.html">workflows</a>.</p>
+<h2 id="report">Report</h2>
+<p>Place scope and date controls above an explicit Run report button. Mark old results stale when inputs change. Display data cutoff, grouping, currency, metric definitions, table and totals. A drill-down inherits filters. Provide a cancellable background job for long searches. Export never starts on load.</p>
+<h2 id="studio">Studio</h2>
+<p>Use a left section tree, central device preview and right inspector. Provide desktop/mobile preview, keyboard reorder, draft save, revision compare and separate Publish. Report studios instead select a dataset, allowed measures and chart, then preview in viewer context. Avoid executable merchant HTML.</p>
+<h2 id="settings">Settings</h2>
+<p>Group inherited, overridden and effective values. Explain unavailable features with the controlling plan or policy. Mask secrets and offer Replace only. Summarize dependencies and require elevated confirmation for sensitive changes. Show last successful change.</p>
+<h2 id="import">Import</h2>
+<p>Choose template version and file, map columns, validate, then show accepted, duplicate and rejected rows with line numbers. Preview changes before commit. Present an immutable result and retry only corrected rows. The file picker never commits data.</p>
+<h2 id="print">Print</h2>
+<p>Show selected items, media dimensions, printer profile, label content, copies and total physical output. Test alignment using synthetic data. Print and reprint are explicit, logged actions. A retry never issues a second voucher.</p>
+<h2 id="reconcile">Reconcile</h2>
+<pre><code class="language-text">Shift summary     Outlet / Till / Operator / Business date
+Tender        Computed        Counted        Difference     Note
+Cash             125.00         120.00             -5.00    [   ]
+Card              75.00          75.00              0.00
+Save count     Submit variance       Approve and close
+</code></pre>
+<p>Where blind counting is enabled, hide expected amounts until submission. Present differences by tender before any net figure. Prevent the counter from approving their own exception. Reopening creates a new revision.</p>
+<a href="README.html">Guide</a>　<a href="index.html">Page explorer</a></html>

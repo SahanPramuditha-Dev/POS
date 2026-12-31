@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex · Commerce field guide</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 "Segoe UI",sans-serif;color:#182b42;background:white}aside{background:#122c45;color:#fff;display:flex;flex-direction:column;height:100vh;width:335px;position:fixed;padding:22px 16px 4px;gap:10px}header{font-weight:650;font-size:21px}input,select,button{font:inherit;padding:8px;border:0;border-radius:5px;min-width:0}select{font-size:14px;flex:1}section{display:flex;gap:6px}nav{overflow:auto}button{cursor:pointer}nav button{display:block;width:100%;text-align:left;color:#d1e3f4;background:none;font-size:14px}nav button:hover,nav button[aria-current=true]{background:#245176;color:white}nav small{color:#99ddde;margin-right:12px}main{margin-left:335px;padding:4vw;max-width:1260px}h1{font-size:clamp(28px,4vw,52px);letter-spacing:-.04em;line-height:1.06;margin:14px 0}h2{font-size:20px;margin:26px 0 7px}p{max-width:75ch;margin:7px 0 16px}a,b{color:#006665}article{border-left:4px solid #087b80;padding:12px 18px;background:#edf8f8;max-width:80ch}code{overflow-wrap:anywhere}footer{display:flex;justify-content:space-between;align-items:center}footer button{background:#eaf0f7;color:#122c45;padding:6px 16px}.grid{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:12px;text-align:left;border:1px solid #d6e0ec;white-space:nowrap}th{background:#edf2f8}output{color:#b6dfed;font-size:14px}:focus-visible{outline:3px solid #f3a933;outline-offset:-3px}
+@media(max-width:760px){aside{position:static;width:100%;height:315px;padding:10px 15px}main{margin:0;padding:22px}header{font-size:17px}}
+@media print{aside,footer{display:none}main{margin:0}th{white-space:normal}table{table-layout:fixed}th{overflow-wrap:anywhere}}
+</style>
+<aside><header>Codex / Commerce guide</header><input id="q" type="search" placeholder="Find a feature, table or ID" aria-label="Search pages"><section><select id="mod" aria-label="Module"><option value="">All modules</option></select><select id="ev" aria-label="Evidence"><option value="">All evidence</option><option>Page</option><option>Limited</option><option>Menu only</option><option>Proposed</option></select></section><output id="count"></output><nav id="list" aria-label="Page index"></nav></aside>
+<main><footer><a href="README.md">Documentation map</a><section><button id="prev" aria-label="Previous page">←</button><button id="next" aria-label="Next page">→</button></section></footer><div id="detail"></div></main>
+<script>
+const rows=__ROWS__,get=id=>document.getElementById(id),clean=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+for(const m of new Set(rows.map(r=>r.Module)))get('mod').add(new Option(m,m));
+let matches,idx;
+function render(){
+matches=rows.filter(r=>(!get('mod').value||r.Module===get('mod').value)&&(!get('ev').value||r.Evidence===get('ev').value)&&get('q').value.toLowerCase().trim().split(/\s+/).every(k=>Object.values(r).join(' ').toLowerCase().includes(k)));
+idx=Math.max(0,matches.findIndex(r=>r.ID===location.hash.slice(1)));
+get('count').textContent=matches.length+' of '+rows.length+' pages';
+get('list').innerHTML=matches.map((r,i)=>'<button title="'+clean(r.Path)+'" aria-current="'+(i===idx)+'" data-i="'+i+'"><small>'+r.ID+'</small>'+clean(r.Page)+'</button>').join('');
+get('prev').disabled=idx===0;get('next').disabled=idx>=matches.length-1;
+let r=matches[idx];get('detail').innerHTML=r?'<p>'+r.ID+' / '+clean(r.Path)+'</p><h1>'+clean(r.Page)+'</h1><p>'+r.Owner+' · '+r.Pattern+'</p><article><b>Evidence · '+r.Evidence+'</b><br>'+clean(r.Observed)+'</article><h2>Proposed screen</h2><p>'+clean(r.Layout)+'</p><div class="grid"><table><caption>Suggested fields in reading order</caption><tr>'+r.Fields.split(', ').map(v=>'<th>'+clean(v)+'</th>').join('')+'</tr></table></div>'+(r.Suggestion?'<h2>Codex recommendation</h2><p>'+clean(r.Suggestion)+'</p>':'')+'<h2>Acceptance check</h2><p>'+clean(r.Check)+'.</p><h2>Implementation</h2><p>Route <code>'+r.Route+'</code><br>Read grant <code>'+r.ReadPermission+'</code><br>Starting tables · '+r.Entities.split(' ').map(e=>'<a href="data.md#'+e+'">'+e+'</a>').join(', ')+'</p><a href="pages/'+r.Module.toLowerCase()+'.md">Module specifications</a> · <a href="ui.md">UI patterns</a> · <a href="pages.csv">CSV register</a> · <a href="research.md">Public research</a> · <a href="channels.md">Order imports and WhatsApp</a>':'<h2>No matching pages</h2>Clear a filter or shorten your search.';
+get('list').querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'});
+}
+function show(i){if(matches[i])location.hash=matches[i].ID}
+get('list').onclick=e=>{let b=e.target.closest('button');if(b)show(+b.dataset.i)};
+get('prev').onclick=()=>show(idx-1);get('next').onclick=()=>show(idx+1);
+for(let id of ['q','mod','ev'])get(id).oninput=render;
+window.onhashchange=render;render()
+</script></html>

@@ -1,0 +1,724 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex · reporting</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#182b42;margin:30px auto;padding:0 5%;max-width:1080px}a{color:#006665}h1,h2,h3{line-height:1.2;scroll-margin:20px}h2{margin-top:44px;color:#12436a}p,li{max-width:82ch}div,pre{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:10px;text-align:left;border:1px solid #d8e4ed;vertical-align:top}th,pre{background:#edf5fa}pre{padding:18px}code{overflow-wrap:anywhere}tr:nth-child(even){background:#f6fafb}@media print{div,pre{overflow:visible}pre{white-space:pre-wrap}tr{break-inside:avoid}}</style><a href="../README.html">Guide</a>　<a href="../index.html">Page explorer</a><h1 id="reporting">Reporting</h1>
+<p><a href="../README.html">Handbook</a> · <a href="../ui.html">UI patterns</a> · <a href="../data.html">Database</a></p>
+<p>All designs are proposals. Shared audit notes may cover adjacent pages. Only the evidence paragraph describes the reference.</p>
+<h2 id="078-bill-wise">078 · Bill Wise</h2>
+<p>Report Management / Sales Reports · <strong>Page</strong> — From and to timestamps and bill number.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Bill, issued time, outlet, subtotal, discount, tax, total, tender status</li>
+<li>Starting tables — <a href="../data.html#invoice">invoice</a>, <a href="../data.html#payment">payment</a></li>
+<li>Route — <code>/admin/reporting/078</code> · read grant <code>reporting.078.read</code></li>
+<li>Acceptance check — Aggregate tenders separately before joining line totals.</li>
+</ul>
+<h2 id="079-item-wise">079 · Item Wise</h2>
+<p>Report Management / Sales Reports · <strong>Page</strong> — Date range, bill count, category path, code, description or title, cost and sold prices, sold quantity, total cost, sales and profit. Item view adds detail, image and available quantity. Product view uses master code.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — SKU, image, category, bill count, sold, available, unit cost, sale amount, profit</li>
+<li>Starting tables — <a href="../data.html#order_line">order_line</a>, <a href="../data.html#invoice">invoice</a>, <a href="../data.html#sku">sku</a></li>
+<li>Route — <code>/admin/reporting/079</code> · read grant <code>reporting.079.read</code></li>
+<li>Acceptance check — Aggregate tenders separately before joining line totals.</li>
+</ul>
+<h2 id="080-product-wise">080 · Product Wise</h2>
+<p>Report Management / Sales Reports · <strong>Page</strong> — Date range, bill count, category path, code, description or title, cost and sold prices, sold quantity, total cost, sales and profit. Item view adds detail, image and available quantity. Product view uses master code.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Master code, title, category, bills, units, cost, sales, profit</li>
+<li>Starting tables — <a href="../data.html#order_line">order_line</a>, <a href="../data.html#invoice">invoice</a>, <a href="../data.html#product">product</a>, <a href="../data.html#sku">sku</a></li>
+<li>Route — <code>/admin/reporting/080</code> · read grant <code>reporting.080.read</code></li>
+<li>Acceptance check — Aggregate tenders separately before joining line totals.</li>
+</ul>
+<h2 id="081-outlet-wise">081 · Outlet Wise</h2>
+<p>Report Management / Sales Reports · <strong>Page</strong> — Outlet code and name, items, discounts, cost, sales, exchange, delivery, handling and profit.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Outlet, items, discount, cost, sales, exchange, delivery, handling, profit</li>
+<li>Starting tables — <a href="../data.html#sales_order">sales_order</a>, <a href="../data.html#outlet">outlet</a>, <a href="../data.html#invoice">invoice</a></li>
+<li>Route — <code>/admin/reporting/081</code> · read grant <code>reporting.081.read</code></li>
+<li>Acceptance check — Aggregate tenders separately before joining line totals.</li>
+</ul>
+<h2 id="082-supplier-wise">082 · Supplier Wise</h2>
+<p>Report Management / Sales Reports · <strong>Page</strong> — Supplier code and name, item count, quantity, costs, sales and discounts.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Supplier, item count, quantity, cost, discount, sales</li>
+<li>Starting tables — <a href="../data.html#party">party</a>, <a href="../data.html#batch">batch</a>, <a href="../data.html#order_line">order_line</a></li>
+<li>Route — <code>/admin/reporting/082</code> · read grant <code>reporting.082.read</code></li>
+<li>Acceptance check — Aggregate tenders separately before joining line totals.</li>
+</ul>
+<h2 id="083-sales-person-wise">083 · Sales Person Wise</h2>
+<p>Report Management / Sales Reports · <strong>Page</strong> — Salesperson, invoices, items, quantity, gross sales, discounts, returns, delivery, net and date.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Salesperson, bills, items, gross, discounts, returns, delivery, net</li>
+<li>Starting tables — <a href="../data.html#staff">staff</a>, <a href="../data.html#sales_order">sales_order</a>, <a href="../data.html#invoice">invoice</a></li>
+<li>Route — <code>/admin/reporting/083</code> · read grant <code>reporting.083.read</code></li>
+<li>Acceptance check — Aggregate tenders separately before joining line totals.</li>
+</ul>
+<h2 id="084-date-wise">084 · Date Wise</h2>
+<p>Report Management / Sales Reports · <strong>Page</strong> — Daily bills, products, quantity, gross, discount, net, cost, cash, cards and users.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Business date, bills, quantity, gross, discount, net, cost, cash, card</li>
+<li>Starting tables — <a href="../data.html#invoice">invoice</a>, <a href="../data.html#payment">payment</a></li>
+<li>Route — <code>/admin/reporting/084</code> · read grant <code>reporting.084.read</code></li>
+<li>Acceptance check — Aggregate tenders separately before joining line totals.</li>
+</ul>
+<h2 id="085-payment-wise">085 · Payment Wise</h2>
+<p>Report Management / Sales Reports · <strong>Page</strong> — Payment type, invoice count, handling amount and percentage, amount.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Method, invoice count, handling amount, handling rate, collected</li>
+<li>Starting tables — <a href="../data.html#payment">payment</a>, <a href="../data.html#invoice">invoice</a></li>
+<li>Route — <code>/admin/reporting/085</code> · read grant <code>reporting.085.read</code></li>
+<li>Acceptance check — Aggregate tenders separately before joining line totals.</li>
+</ul>
+<h2 id="086-customer-wise-report">086 · Customer Wise Report</h2>
+<p>Report Management / Sales Reports · <strong>Page</strong> — Customer sales include code, contact, invoice count, loyalty points, delivery, discount and sales. Assignment search covers customer, address, contact and salesperson.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Customer, masked contact, bills, points, delivery, discounts, sales</li>
+<li>Starting tables — <a href="../data.html#party">party</a>, <a href="../data.html#invoice">invoice</a>, <a href="../data.html#sales_order">sales_order</a></li>
+<li>Route — <code>/admin/reporting/086</code> · read grant <code>reporting.086.read</code></li>
+<li>Acceptance check — Aggregate tenders separately before joining line totals.</li>
+</ul>
+<h2 id="087-customer-wise-sales-person">087 · Customer Wise Sales Person</h2>
+<p>Report Management / Sales Reports · <strong>Page</strong> — Customer sales include code, contact, invoice count, loyalty points, delivery, discount and sales. Assignment search covers customer, address, contact and salesperson.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Customer, masked contact, address area, salesperson, assignment date</li>
+<li>Starting tables — <a href="../data.html#party">party</a>, <a href="../data.html#staff">staff</a>, <a href="../data.html#sales_order">sales_order</a></li>
+<li>Route — <code>/admin/reporting/087</code> · read grant <code>reporting.087.read</code></li>
+<li>Acceptance check — Aggregate tenders separately before joining line totals.</li>
+</ul>
+<h2 id="088-category-wise">088 · Category Wise</h2>
+<p>Report Management / Sales Reports · <strong>Page</strong> — Category path and bill count or warehouse and delivery, with quantity, discounts, cost and sales.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Category path, bills, quantity, cost, discount, sales</li>
+<li>Starting tables — <a href="../data.html#product">product</a>, <a href="../data.html#sku">sku</a>, <a href="../data.html#order_line">order_line</a></li>
+<li>Route — <code>/admin/reporting/088</code> · read grant <code>reporting.088.read</code></li>
+<li>Acceptance check — Aggregate tenders separately before joining line totals.</li>
+</ul>
+<h2 id="089-warehouse-wise">089 · Warehouse Wise</h2>
+<p>Report Management / Sales Reports · <strong>Page</strong> — Category path and bill count or warehouse and delivery, with quantity, discounts, cost and sales.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Warehouse, quantity, discount, delivery, cost, sales</li>
+<li>Starting tables — <a href="../data.html#warehouse">warehouse</a>, <a href="../data.html#stock_event">stock_event</a>, <a href="../data.html#order_line">order_line</a></li>
+<li>Route — <code>/admin/reporting/089</code> · read grant <code>reporting.089.read</code></li>
+<li>Acceptance check — Aggregate tenders separately before joining line totals.</li>
+</ul>
+<h2 id="090-sales-orders">090 · Sales Orders</h2>
+<p>Report Management / Sales Reports · <strong>Page</strong> — Date bounds, export and print. Sales orders also show search.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Order, date, channel, customer, status, total</li>
+<li>Starting tables — <a href="../data.html#sales_order">sales_order</a>, <a href="../data.html#order_line">order_line</a></li>
+<li>Route — <code>/admin/reporting/090</code> · read grant <code>reporting.090.read</code></li>
+<li>Acceptance check — Aggregate tenders separately before joining line totals.</li>
+</ul>
+<h2 id="091-shipment-wise">091 · Shipment Wise</h2>
+<p>Report Management / Sales Reports · <strong>Page</strong> — Date bounds, export and print. Sales orders also show search.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Shipment, order, carrier, tracking, packed quantity, status</li>
+<li>Starting tables — <a href="../data.html#shipment">shipment</a>, <a href="../data.html#shipment_line">shipment_line</a></li>
+<li>Route — <code>/admin/reporting/091</code> · read grant <code>reporting.091.read</code></li>
+<li>Acceptance check — Aggregate tenders separately before joining line totals.</li>
+</ul>
+<h2 id="092-brand-wise">092 · Brand Wise</h2>
+<p>Report Management / Sales Reports · <strong>Page</strong> — Brand, bills, units sold, cost, discount and sales with search and dates.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Brand, bills, units, cost, discounts, sales</li>
+<li>Starting tables — <a href="../data.html#product">product</a>, <a href="../data.html#sku">sku</a>, <a href="../data.html#order_line">order_line</a></li>
+<li>Route — <code>/admin/reporting/092</code> · read grant <code>reporting.092.read</code></li>
+<li>Acceptance check — Aggregate tenders separately before joining line totals.</li>
+</ul>
+<h2 id="093-grn-wise-sell-through">093 · GRN Wise Sell Through</h2>
+<p>Report Management / Sales Reports · <strong>Page</strong> — Receipt dates, design, color and receipt search. Image, opening balance, receipts, other inflows, outflows, remaining units and percentage, page and grand totals.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Design, color, GRN, date, opening, received, other in, out, balance, remaining %</li>
+<li>Starting tables — <a href="../data.html#batch">batch</a>, <a href="../data.html#receipt">receipt</a>, <a href="../data.html#stock_event">stock_event</a>, <a href="../data.html#sku">sku</a></li>
+<li>Route — <code>/admin/reporting/093</code> · read grant <code>reporting.093.read</code></li>
+<li>Acceptance check — Reconcile opening and inflows less outflows to remaining stock.</li>
+</ul>
+<h2 id="094-sales-channel-wise">094 · Sales Channel Wise</h2>
+<p>Report Management / Sales Reports · <strong>Page</strong> — Sales channel, invoice count, quantity, discount, delivery, cost and sales.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Channel, invoices, units, discounts, delivery, cost, sales</li>
+<li>Starting tables — <a href="../data.html#sales_order">sales_order</a>, <a href="../data.html#invoice">invoice</a>, <a href="../data.html#order_line">order_line</a></li>
+<li>Route — <code>/admin/reporting/094</code> · read grant <code>reporting.094.read</code></li>
+<li>Acceptance check — Aggregate tenders separately before joining line totals.</li>
+</ul>
+<h2 id="095-quotation-bill-wise">095 · Quotation / Bill Wise</h2>
+<p>Reports · <strong>Page</strong> — Date bounds on all four views. Quotation uses bill number, sales order uses order number and job note uses job number.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Period, document number, customer, status, total</li>
+<li>Starting tables — <a href="../data.html#sales_order">sales_order</a></li>
+<li>Route — <code>/admin/reporting/095</code> · read grant <code>reporting.095.read</code></li>
+<li>Acceptance check — Separate non-invoiced documents from sales.</li>
+</ul>
+<h2 id="096-sales-order-bill-wise">096 · Sales Order / Bill Wise</h2>
+<p>Reports · <strong>Page</strong> — Date bounds on all four views. Quotation uses bill number, sales order uses order number and job note uses job number.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Period, document number, customer, status, total</li>
+<li>Starting tables — <a href="../data.html#sales_order">sales_order</a></li>
+<li>Route — <code>/admin/reporting/096</code> · read grant <code>reporting.096.read</code></li>
+<li>Acceptance check — Separate non-invoiced documents from sales.</li>
+</ul>
+<h2 id="097-job-note-bill-wise">097 · Job Note / Bill Wise</h2>
+<p>Reports · <strong>Page</strong> — Date bounds on all four views. Quotation uses bill number, sales order uses order number and job note uses job number.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Period, document number, customer, status, total</li>
+<li>Starting tables — <a href="../data.html#sales_order">sales_order</a></li>
+<li>Route — <code>/admin/reporting/097</code> · read grant <code>reporting.097.read</code></li>
+<li>Acceptance check — Separate non-invoiced documents from sales.</li>
+</ul>
+<h2 id="098-service-bill-wise">098 · Service / Bill Wise</h2>
+<p>Reports · <strong>Page</strong> — Date bounds on all four views. Quotation uses bill number, sales order uses order number and job note uses job number.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Period, document number, customer, status, total</li>
+<li>Starting tables — <a href="../data.html#sales_order">sales_order</a></li>
+<li>Route — <code>/admin/reporting/098</code> · read grant <code>reporting.098.read</code></li>
+<li>Acceptance check — Separate non-invoiced documents from sales.</li>
+</ul>
+<h2 id="099-stock-transfers-overview">099 · Stock Transfers Overview</h2>
+<p>Reports / Stock · <strong>Page</strong> — Transfer overview with dates, batch, item or bin search and refresh.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Date, source, destination, SKU, batch, quantity, difference</li>
+<li>Starting tables — <a href="../data.html#transfer_line">transfer_line</a>, <a href="../data.html#count_line">count_line</a>, <a href="../data.html#stock_event">stock_event</a></li>
+<li>Route — <code>/admin/reporting/099</code> · read grant <code>reporting.099.read</code></li>
+<li>Acceptance check — Summary must reconcile to detail at the same cutoff.</li>
+</ul>
+<h2 id="100-stock-transfer-summary">100 · Stock Transfer / Summary</h2>
+<p>Reports / Stock · <strong>Page</strong> — Each transfer, receipt, stock take and stock check summary and detail view exposed date bounds and item search.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Transfer, origin, destination, dispatch date, sent, status</li>
+<li>Starting tables — <a href="../data.html#transfer">transfer</a>, <a href="../data.html#transfer_line">transfer_line</a></li>
+<li>Route — <code>/admin/reporting/100</code> · read grant <code>reporting.100.read</code></li>
+<li>Acceptance check — Summary must reconcile to detail at the same cutoff.</li>
+</ul>
+<h2 id="101-stock-transfer-details">101 · Stock Transfer / Details</h2>
+<p>Reports / Stock · <strong>Page</strong> — Each transfer, receipt, stock take and stock check summary and detail view exposed date bounds and item search.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Transfer, SKU, origin bin, destination bin, dispatched, received</li>
+<li>Starting tables — <a href="../data.html#transfer">transfer</a>, <a href="../data.html#transfer_line">transfer_line</a>, <a href="../data.html#sku">sku</a></li>
+<li>Route — <code>/admin/reporting/101</code> · read grant <code>reporting.101.read</code></li>
+<li>Acceptance check — Summary must reconcile to detail at the same cutoff.</li>
+</ul>
+<h2 id="102-stock-receive-summary">102 · Stock Receive / Summary</h2>
+<p>Reports / Stock · <strong>Page</strong> — Each transfer, receipt, stock take and stock check summary and detail view exposed date bounds and item search.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Destination, transfer, received, outstanding, discrepancies</li>
+<li>Starting tables — <a href="../data.html#transfer">transfer</a>, <a href="../data.html#transfer_line">transfer_line</a></li>
+<li>Route — <code>/admin/reporting/102</code> · read grant <code>reporting.102.read</code></li>
+<li>Acceptance check — Summary must reconcile to detail at the same cutoff.</li>
+</ul>
+<h2 id="103-stock-receive-details">103 · Stock Receive / Details</h2>
+<p>Reports / Stock · <strong>Page</strong> — Each transfer, receipt, stock take and stock check summary and detail view exposed date bounds and item search.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Receipt, transfer, item, batch, sent, accepted, short</li>
+<li>Starting tables — <a href="../data.html#transfer">transfer</a>, <a href="../data.html#transfer_line">transfer_line</a>, <a href="../data.html#sku">sku</a></li>
+<li>Route — <code>/admin/reporting/103</code> · read grant <code>reporting.103.read</code></li>
+<li>Acceptance check — Summary must reconcile to detail at the same cutoff.</li>
+</ul>
+<h2 id="104-stock-take-list-summary">104 · Stock Take List / Summary</h2>
+<p>Reports / Stock · <strong>Page</strong> — Each transfer, receipt, stock take and stock check summary and detail view exposed date bounds and item search.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Count, warehouse, cutoff, line count, discrepancy, approval</li>
+<li>Starting tables — <a href="../data.html#stock_count">stock_count</a>, <a href="../data.html#count_line">count_line</a></li>
+<li>Route — <code>/admin/reporting/104</code> · read grant <code>reporting.104.read</code></li>
+<li>Acceptance check — Summary must reconcile to detail at the same cutoff.</li>
+</ul>
+<h2 id="105-stock-take-list-details">105 · Stock Take List / Details</h2>
+<p>Reports / Stock · <strong>Page</strong> — Each transfer, receipt, stock take and stock check summary and detail view exposed date bounds and item search.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Count, bin, SKU, expected, counted, variance, reviewer</li>
+<li>Starting tables — <a href="../data.html#stock_count">stock_count</a>, <a href="../data.html#count_line">count_line</a>, <a href="../data.html#sku">sku</a></li>
+<li>Route — <code>/admin/reporting/105</code> · read grant <code>reporting.105.read</code></li>
+<li>Acceptance check — Summary must reconcile to detail at the same cutoff.</li>
+</ul>
+<h2 id="106-stock-check-list-summary">106 · Stock Check List / Summary</h2>
+<p>Reports / Stock · <strong>Page</strong> — Each transfer, receipt, stock take and stock check summary and detail view exposed date bounds and item search.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Check, outlet, date, checked lines, exceptions</li>
+<li>Starting tables — <a href="../data.html#stock_count">stock_count</a>, <a href="../data.html#count_line">count_line</a></li>
+<li>Route — <code>/admin/reporting/106</code> · read grant <code>reporting.106.read</code></li>
+<li>Acceptance check — Summary must reconcile to detail at the same cutoff.</li>
+</ul>
+<h2 id="107-stock-check-list-details">107 · Stock Check List / Details</h2>
+<p>Reports / Stock · <strong>Page</strong> — Each transfer, receipt, stock take and stock check summary and detail view exposed date bounds and item search.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Check, item, bin, scanned, expected, exception</li>
+<li>Starting tables — <a href="../data.html#stock_count">stock_count</a>, <a href="../data.html#count_line">count_line</a>, <a href="../data.html#sku">sku</a></li>
+<li>Route — <code>/admin/reporting/107</code> · read grant <code>reporting.107.read</code></li>
+<li>Acceptance check — Summary must reconcile to detail at the same cutoff.</li>
+</ul>
+<h2 id="108-sale-price-adjustment">108 · Sale Price Adjustment</h2>
+<p>Reports / Stock / Adjustments · <strong>Page</strong> — Date, product code and title search. Batch, cost, old and new price, change, quantity, value impact, reason and adjusting user.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — SKU, batch, old price, new price, qty, change, user</li>
+<li>Starting tables — <a href="../data.html#price">price</a>, <a href="../data.html#audit_event">audit_event</a></li>
+<li>Route — <code>/admin/reporting/108</code> · read grant <code>reporting.108.read</code></li>
+<li>Acceptance check — Value impact equals quantity times price difference.</li>
+</ul>
+<h2 id="109-summary">109 · Summary</h2>
+<p>Reports / GRN / GRN Wise · <strong>Page</strong> — Receipt summary relates supplier, GRN, PO and invoice with product count, quantity, free issues, sales, cost, VAT, invoice totals and extra discounts. Details add individual products, pricing, notes, warehouse and location. Search, date, export and print.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — PO, GRN, supplier, product, ordered, received, outstanding, cost</li>
+<li>Starting tables — <a href="../data.html#purchase_line">purchase_line</a>, <a href="../data.html#receipt">receipt</a>, <a href="../data.html#batch">batch</a></li>
+<li>Route — <code>/admin/reporting/109</code> · read grant <code>reporting.109.read</code></li>
+<li>Acceptance check — Include partial receipts without duplicating PO quantity.</li>
+</ul>
+<h2 id="110-details">110 · Details</h2>
+<p>Reports / GRN / GRN Wise · <strong>Page</strong> — Receipt summary relates supplier, GRN, PO and invoice with product count, quantity, free issues, sales, cost, VAT, invoice totals and extra discounts. Details add individual products, pricing, notes, warehouse and location. Search, date, export and print.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — PO, GRN, supplier, product, ordered, received, outstanding, cost</li>
+<li>Starting tables — <a href="../data.html#purchase_line">purchase_line</a>, <a href="../data.html#receipt">receipt</a>, <a href="../data.html#batch">batch</a></li>
+<li>Route — <code>/admin/reporting/110</code> · read grant <code>reporting.110.read</code></li>
+<li>Acceptance check — Include partial receipts without duplicating PO quantity.</li>
+</ul>
+<h2 id="111-master-product-wise">111 · Master Product Wise</h2>
+<p>Reports / GRN · <strong>Page</strong> — Master products have date and item search. Aging shows receipt, product and stock quantity. Both show export and print.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — PO, GRN, supplier, product, ordered, received, outstanding, cost</li>
+<li>Starting tables — <a href="../data.html#purchase_line">purchase_line</a>, <a href="../data.html#receipt">receipt</a>, <a href="../data.html#batch">batch</a></li>
+<li>Route — <code>/admin/reporting/111</code> · read grant <code>reporting.111.read</code></li>
+<li>Acceptance check — Include partial receipts without duplicating PO quantity.</li>
+</ul>
+<h2 id="112-aged-analysis">112 · Aged Analysis</h2>
+<p>Reports / GRN · <strong>Page</strong> — Master products have date and item search. Aging shows receipt, product and stock quantity. Both show export and print.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Receipt, received date, SKU, remaining stock, age bucket</li>
+<li>Starting tables — <a href="../data.html#batch">batch</a>, <a href="../data.html#receipt">receipt</a>, <a href="../data.html#stock_event">stock_event</a></li>
+<li>Route — <code>/admin/reporting/112</code> · read grant <code>reporting.112.read</code></li>
+<li>Acceptance check — Include partial receipts without duplicating PO quantity.</li>
+</ul>
+<h2 id="113-comparison">113 · Comparison</h2>
+<p>Reports / GRN · <strong>Page</strong> — PO versus GRN comparison requires report creation. PO view offers date and item search.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — PO, GRN, supplier, product, ordered, received, outstanding, cost</li>
+<li>Starting tables — <a href="../data.html#purchase_line">purchase_line</a>, <a href="../data.html#receipt">receipt</a>, <a href="../data.html#batch">batch</a></li>
+<li>Route — <code>/admin/reporting/113</code> · read grant <code>reporting.113.read</code></li>
+<li>Acceptance check — Include partial receipts without duplicating PO quantity.</li>
+</ul>
+<h2 id="114-po-po-wise">114 · PO / PO Wise</h2>
+<p>Reports · <strong>Page</strong> — PO versus GRN comparison requires report creation. PO view offers date and item search.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — PO, GRN, supplier, product, ordered, received, outstanding, cost</li>
+<li>Starting tables — <a href="../data.html#purchase_line">purchase_line</a>, <a href="../data.html#receipt">receipt</a>, <a href="../data.html#batch">batch</a></li>
+<li>Route — <code>/admin/reporting/114</code> · read grant <code>reporting.114.read</code></li>
+<li>Acceptance check — Include partial receipts without duplicating PO quantity.</li>
+</ul>
+<h2 id="115-cashier-day-end">115 · Cashier / Day End</h2>
+<p>Reports · <strong>Page</strong> — Date, opening, exchanges, cancellations, expenses, discounts, credit and debit note returns, direct and delivery sales, export and print.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Date, float, sales, exchanges, discounts, cancellations, refunds, expenses, closing</li>
+<li>Starting tables — <a href="../data.html#cash_shift">cash_shift</a>, <a href="../data.html#cash_event">cash_event</a>, <a href="../data.html#payment">payment</a></li>
+<li>Route — <code>/admin/reporting/115</code> · read grant <code>reporting.115.read</code></li>
+<li>Acceptance check — Separate open shifts from posted totals.</li>
+</ul>
+<h2 id="116-bill-wise">116 · Bill Wise</h2>
+<p>Reports / Dispatch · <strong>Page</strong> — Bill and courier views show dispatch reference, date, courier, amount and creation time. Bill view includes orders. Salesperson view shows invoices, delivery and two net measures. Item view links courier, dispatch, bill, tracking, product, pricing, discount, quantity, sales and salesperson.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Dispatch, courier, invoice, item, tracking, amount</li>
+<li>Starting tables — <a href="../data.html#shipment">shipment</a>, <a href="../data.html#shipment_line">shipment_line</a>, <a href="../data.html#order_line">order_line</a></li>
+<li>Route — <code>/admin/reporting/116</code> · read grant <code>reporting.116.read</code></li>
+<li>Acceptance check — Allocate by shipped quantity on split dispatch.</li>
+</ul>
+<h2 id="117-sales-person-wise">117 · Sales Person Wise</h2>
+<p>Reports / Dispatch · <strong>Page</strong> — Bill and courier views show dispatch reference, date, courier, amount and creation time. Bill view includes orders. Salesperson view shows invoices, delivery and two net measures. Item view links courier, dispatch, bill, tracking, product, pricing, discount, quantity, sales and salesperson.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Dispatch, courier, invoice, item, tracking, amount</li>
+<li>Starting tables — <a href="../data.html#shipment">shipment</a>, <a href="../data.html#shipment_line">shipment_line</a>, <a href="../data.html#order_line">order_line</a></li>
+<li>Route — <code>/admin/reporting/117</code> · read grant <code>reporting.117.read</code></li>
+<li>Acceptance check — Allocate by shipped quantity on split dispatch.</li>
+</ul>
+<h2 id="118-item-wise">118 · Item Wise</h2>
+<p>Reports / Dispatch · <strong>Page</strong> — Bill and courier views show dispatch reference, date, courier, amount and creation time. Bill view includes orders. Salesperson view shows invoices, delivery and two net measures. Item view links courier, dispatch, bill, tracking, product, pricing, discount, quantity, sales and salesperson.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Dispatch, courier, invoice, item, tracking, amount</li>
+<li>Starting tables — <a href="../data.html#shipment">shipment</a>, <a href="../data.html#shipment_line">shipment_line</a>, <a href="../data.html#order_line">order_line</a></li>
+<li>Route — <code>/admin/reporting/118</code> · read grant <code>reporting.118.read</code></li>
+<li>Acceptance check — Allocate by shipped quantity on split dispatch.</li>
+</ul>
+<h2 id="119-courier-wise">119 · Courier Wise</h2>
+<p>Reports / Dispatch · <strong>Page</strong> — Bill and courier views show dispatch reference, date, courier, amount and creation time. Bill view includes orders. Salesperson view shows invoices, delivery and two net measures. Item view links courier, dispatch, bill, tracking, product, pricing, discount, quantity, sales and salesperson.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Dispatch, courier, invoice, item, tracking, amount</li>
+<li>Starting tables — <a href="../data.html#shipment">shipment</a>, <a href="../data.html#shipment_line">shipment_line</a>, <a href="../data.html#order_line">order_line</a></li>
+<li>Route — <code>/admin/reporting/119</code> · read grant <code>reporting.119.read</code></li>
+<li>Acceptance check — Allocate by shipped quantity on split dispatch.</li>
+</ul>
+<h2 id="120-supplier">120 · Supplier</h2>
+<p>Reports / Account / Payment Voucher · <strong>Page</strong> — Date bounds and search across vouchers. Details on supplier, customer and courier. Export and print visible on those three and bills.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Party, reference, due date, original, allocated, open, overdue days</li>
+<li>Starting tables — <a href="../data.html#settlement">settlement</a>, <a href="../data.html#allocation">allocation</a>, <a href="../data.html#bill">bill</a>, <a href="../data.html#posting">posting</a></li>
+<li>Route — <code>/admin/reporting/120</code> · read grant <code>reporting.120.read</code></li>
+<li>Acceptance check — Age outstanding amounts at the selected cutoff.</li>
+</ul>
+<h2 id="121-service-supplier">121 · Service Supplier</h2>
+<p>Reports / Account / Payment Voucher · <strong>Page</strong> — Date bounds and search across vouchers. Details on supplier, customer and courier. Export and print visible on those three and bills.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Party, reference, due date, original, allocated, open, overdue days</li>
+<li>Starting tables — <a href="../data.html#settlement">settlement</a>, <a href="../data.html#allocation">allocation</a>, <a href="../data.html#bill">bill</a>, <a href="../data.html#posting">posting</a></li>
+<li>Route — <code>/admin/reporting/121</code> · read grant <code>reporting.121.read</code></li>
+<li>Acceptance check — Age outstanding amounts at the selected cutoff.</li>
+</ul>
+<h2 id="122-bills">122 · Bills</h2>
+<p>Reports / Account / Payment Voucher · <strong>Page</strong> — Date bounds and search across vouchers. Details on supplier, customer and courier. Export and print visible on those three and bills.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Party, reference, due date, original, allocated, open, overdue days</li>
+<li>Starting tables — <a href="../data.html#settlement">settlement</a>, <a href="../data.html#allocation">allocation</a>, <a href="../data.html#bill">bill</a>, <a href="../data.html#posting">posting</a></li>
+<li>Route — <code>/admin/reporting/122</code> · read grant <code>reporting.122.read</code></li>
+<li>Acceptance check — Age outstanding amounts at the selected cutoff.</li>
+</ul>
+<h2 id="123-customer">123 · Customer</h2>
+<p>Reports / Account / Receipt Voucher · <strong>Page</strong> — Date bounds and search across vouchers. Details on supplier, customer and courier. Export and print visible on those three and bills.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Party, reference, due date, original, allocated, open, overdue days</li>
+<li>Starting tables — <a href="../data.html#settlement">settlement</a>, <a href="../data.html#allocation">allocation</a>, <a href="../data.html#bill">bill</a>, <a href="../data.html#posting">posting</a></li>
+<li>Route — <code>/admin/reporting/123</code> · read grant <code>reporting.123.read</code></li>
+<li>Acceptance check — Age outstanding amounts at the selected cutoff.</li>
+</ul>
+<h2 id="124-courier">124 · Courier</h2>
+<p>Reports / Account / Receipt Voucher · <strong>Page</strong> — Date bounds and search across vouchers. Details on supplier, customer and courier. Export and print visible on those three and bills.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Party, reference, due date, original, allocated, open, overdue days</li>
+<li>Starting tables — <a href="../data.html#settlement">settlement</a>, <a href="../data.html#allocation">allocation</a>, <a href="../data.html#bill">bill</a>, <a href="../data.html#posting">posting</a></li>
+<li>Route — <code>/admin/reporting/124</code> · read grant <code>reporting.124.read</code></li>
+<li>Acceptance check — Age outstanding amounts at the selected cutoff.</li>
+</ul>
+<h2 id="125-listing">125 · Listing</h2>
+<p>Reports / Account / Creditor · <strong>Page</strong> — Creditor listing shows receipt count and amount, paid and credit totals by period. Aging links receipt, PO and invoice to date, value and days due.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Party, reference, due date, original, allocated, open, overdue days</li>
+<li>Starting tables — <a href="../data.html#settlement">settlement</a>, <a href="../data.html#allocation">allocation</a>, <a href="../data.html#bill">bill</a>, <a href="../data.html#posting">posting</a></li>
+<li>Route — <code>/admin/reporting/125</code> · read grant <code>reporting.125.read</code></li>
+<li>Acceptance check — Age outstanding amounts at the selected cutoff.</li>
+</ul>
+<h2 id="126-aged-analysis">126 · Aged Analysis</h2>
+<p>Reports / Account / Creditor · <strong>Page</strong> — Creditor listing shows receipt count and amount, paid and credit totals by period. Aging links receipt, PO and invoice to date, value and days due.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Party, reference, due date, original, allocated, open, overdue days</li>
+<li>Starting tables — <a href="../data.html#settlement">settlement</a>, <a href="../data.html#allocation">allocation</a>, <a href="../data.html#bill">bill</a>, <a href="../data.html#posting">posting</a></li>
+<li>Route — <code>/admin/reporting/126</code> · read grant <code>reporting.126.read</code></li>
+<li>Acceptance check — Age outstanding amounts at the selected cutoff.</li>
+</ul>
+<h2 id="127-supplier-statement">127 · Supplier Statement</h2>
+<p>Reports / Account / Creditor · <strong>Page</strong> — Supplier ledger has date range and unapplied credits option. Purchase trend has supplier search. Both require explicit report creation.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Supplier, opening, debit, credit, unapplied, running balance</li>
+<li>Starting tables — <a href="../data.html#party">party</a>, <a href="../data.html#posting">posting</a>, <a href="../data.html#settlement">settlement</a></li>
+<li>Route — <code>/admin/reporting/127</code> · read grant <code>reporting.127.read</code></li>
+<li>Acceptance check — Age outstanding amounts at the selected cutoff.</li>
+</ul>
+<h2 id="128-supplier-purchase-trend">128 · Supplier Purchase Trend</h2>
+<p>Reports / Account / Creditor · <strong>Page</strong> — Supplier ledger has date range and unapplied credits option. Purchase trend has supplier search. Both require explicit report creation.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Supplier, period, purchase count, units, cost, change</li>
+<li>Starting tables — <a href="../data.html#party">party</a>, <a href="../data.html#purchase_order">purchase_order</a>, <a href="../data.html#receipt">receipt</a></li>
+<li>Route — <code>/admin/reporting/128</code> · read grant <code>reporting.128.read</code></li>
+<li>Acceptance check — Age outstanding amounts at the selected cutoff.</li>
+</ul>
+<h2 id="129-customer-listing">129 · Customer Listing</h2>
+<p>Reports / Account / Debtor · <strong>Page</strong> — Customer, courier and salesperson listings show debtor, bill count and amount, paid and credit balances by period. Date, search and apply. Customer has detailed mode.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Party, reference, due date, original, allocated, open, overdue days</li>
+<li>Starting tables — <a href="../data.html#settlement">settlement</a>, <a href="../data.html#allocation">allocation</a>, <a href="../data.html#bill">bill</a>, <a href="../data.html#posting">posting</a></li>
+<li>Route — <code>/admin/reporting/129</code> · read grant <code>reporting.129.read</code></li>
+<li>Acceptance check — Age outstanding amounts at the selected cutoff.</li>
+</ul>
+<h2 id="130-courier-listing">130 · Courier Listing</h2>
+<p>Reports / Account / Debtor · <strong>Page</strong> — Customer, courier and salesperson listings show debtor, bill count and amount, paid and credit balances by period. Date, search and apply. Customer has detailed mode.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Party, reference, due date, original, allocated, open, overdue days</li>
+<li>Starting tables — <a href="../data.html#settlement">settlement</a>, <a href="../data.html#allocation">allocation</a>, <a href="../data.html#bill">bill</a>, <a href="../data.html#posting">posting</a></li>
+<li>Route — <code>/admin/reporting/130</code> · read grant <code>reporting.130.read</code></li>
+<li>Acceptance check — Age outstanding amounts at the selected cutoff.</li>
+</ul>
+<h2 id="131-sales-person-listing">131 · Sales Person Listing</h2>
+<p>Reports / Account / Debtor · <strong>Page</strong> — Customer, courier and salesperson listings show debtor, bill count and amount, paid and credit balances by period. Date, search and apply. Customer has detailed mode.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Party, reference, due date, original, allocated, open, overdue days</li>
+<li>Starting tables — <a href="../data.html#settlement">settlement</a>, <a href="../data.html#allocation">allocation</a>, <a href="../data.html#bill">bill</a>, <a href="../data.html#posting">posting</a></li>
+<li>Route — <code>/admin/reporting/131</code> · read grant <code>reporting.131.read</code></li>
+<li>Acceptance check — Age outstanding amounts at the selected cutoff.</li>
+</ul>
+<h2 id="132-aged-analysis">132 · Aged Analysis</h2>
+<p>Reports / Account / Debtor · <strong>Page</strong> — Debtor aging by invoice, reference, salesperson, date, amount and days due.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Party, reference, due date, original, allocated, open, overdue days</li>
+<li>Starting tables — <a href="../data.html#settlement">settlement</a>, <a href="../data.html#allocation">allocation</a>, <a href="../data.html#bill">bill</a>, <a href="../data.html#posting">posting</a></li>
+<li>Route — <code>/admin/reporting/132</code> · read grant <code>reporting.132.read</code></li>
+<li>Acceptance check — Age outstanding amounts at the selected cutoff.</li>
+</ul>
+<h2 id="133-customer-statement">133 · Customer Statement</h2>
+<p>Reports / Account / Debtor · <strong>Page</strong> — Customer ledger includes dates and optional unapplied credits. Sales trend has customer search. Both show report creation.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Customer, opening, debit, credit, unapplied, running balance</li>
+<li>Starting tables — <a href="../data.html#party">party</a>, <a href="../data.html#posting">posting</a>, <a href="../data.html#settlement">settlement</a></li>
+<li>Route — <code>/admin/reporting/133</code> · read grant <code>reporting.133.read</code></li>
+<li>Acceptance check — Age outstanding amounts at the selected cutoff.</li>
+</ul>
+<h2 id="134-customer-sales-trend">134 · Customer Sales Trend</h2>
+<p>Reports / Account / Debtor · <strong>Page</strong> — Customer ledger includes dates and optional unapplied credits. Sales trend has customer search. Both show report creation.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Customer, period, orders, sales, returns, net, change</li>
+<li>Starting tables — <a href="../data.html#party">party</a>, <a href="../data.html#sales_order">sales_order</a>, <a href="../data.html#invoice">invoice</a></li>
+<li>Route — <code>/admin/reporting/134</code> · read grant <code>reporting.134.read</code></li>
+<li>Acceptance check — Age outstanding amounts at the selected cutoff.</li>
+</ul>
+<h2 id="135-summary">135 · Summary</h2>
+<p>Reports / Account / Petty Cash Reports · <strong>Page</strong> — Petty cash summary date bounds.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Fund, opening, vouchers, reimbursements, closing</li>
+<li>Starting tables — <a href="../data.html#ledger_account">ledger_account</a>, <a href="../data.html#posting">posting</a>, <a href="../data.html#journal">journal</a></li>
+<li>Route — <code>/admin/reporting/135</code> · read grant <code>reporting.135.read</code></li>
+<li>Acceptance check — Opening plus reimbursements less vouchers must equal closing.</li>
+</ul>
+<h2 id="136-bill-wise">136 · Bill Wise</h2>
+<p>Reports / Return / Customer Return · <strong>Page</strong> — Customer return reports have dates, export and print. Bill and outlet have search. Item includes outlet, return code, customer, payment, reason, cost, sales, warehouse, return date, creation metadata and removal control.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Return, source, item, party, reason, quantity, credit</li>
+<li>Starting tables — <a href="../data.html#return_note">return_note</a>, <a href="../data.html#return_line">return_line</a></li>
+<li>Route — <code>/admin/reporting/136</code> · read grant <code>reporting.136.read</code></li>
+<li>Acceptance check — Exclude draft notes and group supplier and customer returns separately.</li>
+</ul>
+<h2 id="137-item-wise">137 · Item Wise</h2>
+<p>Reports / Return / Customer Return · <strong>Page</strong> — Customer return reports have dates, export and print. Bill and outlet have search. Item includes outlet, return code, customer, payment, reason, cost, sales, warehouse, return date, creation metadata and removal control.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Return, source, item, party, reason, quantity, credit</li>
+<li>Starting tables — <a href="../data.html#return_note">return_note</a>, <a href="../data.html#return_line">return_line</a></li>
+<li>Route — <code>/admin/reporting/137</code> · read grant <code>reporting.137.read</code></li>
+<li>Acceptance check — Exclude draft notes and group supplier and customer returns separately.</li>
+</ul>
+<h2 id="138-outlet-wise">138 · Outlet Wise</h2>
+<p>Reports / Return / Customer Return · <strong>Page</strong> — Customer return reports have dates, export and print. Bill and outlet have search. Item includes outlet, return code, customer, payment, reason, cost, sales, warehouse, return date, creation metadata and removal control.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Return, source, item, party, reason, quantity, credit</li>
+<li>Starting tables — <a href="../data.html#return_note">return_note</a>, <a href="../data.html#return_line">return_line</a></li>
+<li>Route — <code>/admin/reporting/138</code> · read grant <code>reporting.138.read</code></li>
+<li>Acceptance check — Exclude draft notes and group supplier and customer returns separately.</li>
+</ul>
+<h2 id="139-master-product-wise">139 · Master Product Wise</h2>
+<p>Reports / Return / Customer Return · <strong>Page</strong> — Customer return reports have dates, export and print. Bill and outlet have search. Item includes outlet, return code, customer, payment, reason, cost, sales, warehouse, return date, creation metadata and removal control.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Return, source, item, party, reason, quantity, credit</li>
+<li>Starting tables — <a href="../data.html#return_note">return_note</a>, <a href="../data.html#return_line">return_line</a></li>
+<li>Route — <code>/admin/reporting/139</code> · read grant <code>reporting.139.read</code></li>
+<li>Acceptance check — Exclude draft notes and group supplier and customer returns separately.</li>
+</ul>
+<h2 id="140-grn-wise">140 · GRN Wise</h2>
+<p>Reports / Return / Supplier Return · <strong>Page</strong> — Supplier return views by receipt, item and master product each expose date bounds.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Return, source, item, party, reason, quantity, credit</li>
+<li>Starting tables — <a href="../data.html#return_note">return_note</a>, <a href="../data.html#return_line">return_line</a></li>
+<li>Route — <code>/admin/reporting/140</code> · read grant <code>reporting.140.read</code></li>
+<li>Acceptance check — Exclude draft notes and group supplier and customer returns separately.</li>
+</ul>
+<h2 id="141-item-wise">141 · Item Wise</h2>
+<p>Reports / Return / Supplier Return · <strong>Page</strong> — Supplier return views by receipt, item and master product each expose date bounds.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Return, source, item, party, reason, quantity, credit</li>
+<li>Starting tables — <a href="../data.html#return_note">return_note</a>, <a href="../data.html#return_line">return_line</a></li>
+<li>Route — <code>/admin/reporting/141</code> · read grant <code>reporting.141.read</code></li>
+<li>Acceptance check — Exclude draft notes and group supplier and customer returns separately.</li>
+</ul>
+<h2 id="142-master-product-wise">142 · Master Product Wise</h2>
+<p>Reports / Return / Supplier Return · <strong>Page</strong> — Supplier return views by receipt, item and master product each expose date bounds.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Return, source, item, party, reason, quantity, credit</li>
+<li>Starting tables — <a href="../data.html#return_note">return_note</a>, <a href="../data.html#return_line">return_line</a></li>
+<li>Route — <code>/admin/reporting/142</code> · read grant <code>reporting.142.read</code></li>
+<li>Acceptance check — Exclude draft notes and group supplier and customer returns separately.</li>
+</ul>
+<h2 id="143-invoice-cancellation">143 · Invoice Cancellation</h2>
+<p>Reports / Cancellation · <strong>Page</strong> — All cancellation views show date range, export and print. Invoice cancellation also has cancellation code or invoice number search.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Reference, date, reason, actor, reversed amount</li>
+<li>Starting tables — <a href="../data.html#audit_event">audit_event</a>, <a href="../data.html#sales_order">sales_order</a></li>
+<li>Route — <code>/admin/reporting/143</code> · read grant <code>reporting.143.read</code></li>
+<li>Acceptance check — Keep voids separate from paid refunds.</li>
+</ul>
+<h2 id="144-booking-cancellation">144 · Booking Cancellation</h2>
+<p>Reports / Cancellation · <strong>Page</strong> — All cancellation views show date range, export and print. Invoice cancellation also has cancellation code or invoice number search.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Reference, date, reason, actor, reversed amount</li>
+<li>Starting tables — <a href="../data.html#audit_event">audit_event</a>, <a href="../data.html#sales_order">sales_order</a></li>
+<li>Route — <code>/admin/reporting/144</code> · read grant <code>reporting.144.read</code></li>
+<li>Acceptance check — Keep voids separate from paid refunds.</li>
+</ul>
+<h2 id="145-advance-payment-cancellation">145 · Advance Payment Cancellation</h2>
+<p>Reports / Cancellation · <strong>Page</strong> — All cancellation views show date range, export and print. Invoice cancellation also has cancellation code or invoice number search.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#report">Report</a></p>
+<p>Scope and date range / run / totals / grouped table / detail. Export only with a separate permission.</p>
+<ul>
+<li>Fields or columns — Reference, date, reason, actor, reversed amount</li>
+<li>Starting tables — <a href="../data.html#audit_event">audit_event</a>, <a href="../data.html#sales_order">sales_order</a></li>
+<li>Route — <code>/admin/reporting/145</code> · read grant <code>reporting.145.read</code></li>
+<li>Acceptance check — Keep voids separate from paid refunds.</li>
+</ul>
+<h2 id="146-report-builder">146 · Report Builder</h2>
+<p>Reports / Custom · <strong>Page</strong> — AI report prompt with example questions on repeat purchasing and outlet sales. No prompt sent.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#studio">Studio</a></p>
+<p>Version list / editor / preview. Save a draft, compare to live, then publish an approved revision.</p>
+<ul>
+<li>Fields or columns — Source, allowed fields, dimensions, measures, chart, access</li>
+<li>Starting tables — <a href="../data.html#report_definition">report_definition</a></li>
+<li>Route — <code>/admin/reporting/146</code> · read grant <code>reporting.146.read</code></li>
+<li>Acceptance check — Run only approved read models under the viewer scope.</li>
+</ul>
+<h2 id="147-data-sources">147 · Data Sources</h2>
+<p>Reports / Custom · <strong>Page</strong> — Data source list and empty state. Widget and dashboard builders show new and first-item creation options.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Dataset, owner, allowed measures, freshness, state</li>
+<li>Starting tables — <a href="../data.html#report_definition">report_definition</a></li>
+<li>Route — <code>/admin/reporting/147</code> · read grant <code>reporting.147.read</code></li>
+<li>Acceptance check — Run only approved read models under the viewer scope.</li>
+</ul>
+<h2 id="148-widget-builder">148 · Widget Builder</h2>
+<p>Reports / Custom · <strong>Page</strong> — Data source list and empty state. Widget and dashboard builders show new and first-item creation options.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#studio">Studio</a></p>
+<p>Version list / editor / preview. Save a draft, compare to live, then publish an approved revision.</p>
+<ul>
+<li>Fields or columns — Source, allowed fields, dimensions, measures, chart, access</li>
+<li>Starting tables — <a href="../data.html#report_definition">report_definition</a></li>
+<li>Route — <code>/admin/reporting/148</code> · read grant <code>reporting.148.read</code></li>
+<li>Acceptance check — Run only approved read models under the viewer scope.</li>
+</ul>
+<h2 id="149-dashboard-builder">149 · Dashboard Builder</h2>
+<p>Reports / Custom · <strong>Page</strong> — Data source list and empty state. Widget and dashboard builders show new and first-item creation options.</p>
+<p><strong>Proposed design</strong> · Analyst · <a href="../ui.html#studio">Studio</a></p>
+<p>Version list / editor / preview. Save a draft, compare to live, then publish an approved revision.</p>
+<ul>
+<li>Fields or columns — Source, allowed fields, dimensions, measures, chart, access</li>
+<li>Starting tables — <a href="../data.html#report_definition">report_definition</a></li>
+<li>Route — <code>/admin/reporting/149</code> · read grant <code>reporting.149.read</code></li>
+<li>Acceptance check — Run only approved read models under the viewer scope.</li>
+</ul>
+<a href="../README.html">Guide</a>　<a href="../index.html">Page explorer</a></html>

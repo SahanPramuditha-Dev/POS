@@ -1,0 +1,127 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex · storefront</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#182b42;margin:30px auto;padding:0 5%;max-width:1080px}a{color:#006665}h1,h2,h3{line-height:1.2;scroll-margin:20px}h2{margin-top:44px;color:#12436a}p,li{max-width:82ch}div,pre{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:10px;text-align:left;border:1px solid #d8e4ed;vertical-align:top}th,pre{background:#edf5fa}pre{padding:18px}code{overflow-wrap:anywhere}tr:nth-child(even){background:#f6fafb}@media print{div,pre{overflow:visible}pre{white-space:pre-wrap}tr{break-inside:avoid}}</style><a href="../README.html">Guide</a>　<a href="../index.html">Page explorer</a><h1 id="storefront">Storefront</h1>
+<p><a href="../README.html">Handbook</a> · <a href="../ui.html">UI patterns</a> · <a href="../data.html">Database</a></p>
+<p>All designs are proposals. Shared audit notes may cover adjacent pages. Only the evidence paragraph describes the reference.</p>
+<h2 id="002-upload-catalog-images">002 · Upload Catalog Images</h2>
+<p>Web Management · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Web editor · <a href="../ui.html#import">Import</a></p>
+<p>File picker / mapping / dry run / error rows / commit summary. Retry by import key.</p>
+<ul>
+<li>Fields or columns — SKU, file, alt text, preview, match</li>
+<li>Starting tables — <a href="../data.html#media_asset">media_asset</a>, <a href="../data.html#product">product</a></li>
+<li>Route — <code>/admin/storefront/002</code> · read grant <code>storefront.002.read</code></li>
+<li>Acceptance check — A failed image cannot replace an existing product photo.</li>
+<li>Codex recommendation — Match image filenames to SKU and color. Preview duplicate files, unmatched variants and proposed primary photos before saving.</li>
+</ul>
+<h2 id="003-section-images">003 · Section Images</h2>
+<p>Web Management · <strong>Page</strong> — Channel, section and category selection. Main banners, separate desktop and mobile images, naming, image and video additions and reset order.</p>
+<p><strong>Proposed design</strong> · Web editor · <a href="../ui.html#studio">Studio</a></p>
+<p>Version list / editor / preview. Save a draft, compare to live, then publish an approved revision.</p>
+<ul>
+<li>Fields or columns — Section, device, media, position, alt text, version</li>
+<li>Starting tables — <a href="../data.html#media_asset">media_asset</a>, <a href="../data.html#content_revision">content_revision</a></li>
+<li>Route — <code>/admin/storefront/003</code> · read grant <code>storefront.003.read</code></li>
+<li>Acceptance check — Preserve published assets when editing drafts.</li>
+</ul>
+<h2 id="004-image-gallery">004 · Image Gallery</h2>
+<p>Web Management · <strong>Page</strong> — Upload, Excel export, selection, bulk deletion, refresh and paged URL list with image, public URL, key, creation time and size.</p>
+<p><strong>Proposed design</strong> · Web editor · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Thumbnail, public URL, key, created, size, linked sections</li>
+<li>Starting tables — <a href="../data.html#media_asset">media_asset</a></li>
+<li>Route — <code>/admin/storefront/004</code> · read grant <code>storefront.004.read</code></li>
+<li>Acceptance check — Block deletion of published media while it is referenced.</li>
+</ul>
+<h2 id="005-edit-sections">005 · Edit Sections</h2>
+<p>Web Management · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Web editor · <a href="../ui.html#studio">Studio</a></p>
+<p>Version list / editor / preview. Save a draft, compare to live, then publish an approved revision.</p>
+<ul>
+<li>Fields or columns — Section, device, media, position, alt text, version</li>
+<li>Starting tables — <a href="../data.html#media_asset">media_asset</a>, <a href="../data.html#content_revision">content_revision</a></li>
+<li>Route — <code>/admin/storefront/005</code> · read grant <code>storefront.005.read</code></li>
+<li>Acceptance check — A broken destination blocks publication without disturbing the live section.</li>
+<li>Codex recommendation — Show device previews, heading, placement, schedule and a link checker. Keep draft changes separate from the published revision.</li>
+</ul>
+<h2 id="006-enable-functionalities">006 · Enable Functionalities</h2>
+<p>Web Management · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Web editor · <a href="../ui.html#settings">Settings</a></p>
+<p>Inherited values / scoped override / effective preview. Show a before-and-after diff and save explicitly.</p>
+<ul>
+<li>Fields or columns — Site, feature, inherited limit, enabled</li>
+<li>Starting tables — <a href="../data.html#site">site</a>, <a href="../data.html#entitlement">entitlement</a></li>
+<li>Route — <code>/admin/storefront/006</code> · read grant <code>storefront.006.read</code></li>
+<li>Acceptance check — Disabling checkout preserves order tracking and existing orders.</li>
+<li>Codex recommendation — Group switches by channel and dependency. List affected storefronts and inherited plan limits before confirmation.</li>
+</ul>
+<h2 id="007-articles">007 · Articles</h2>
+<p>Web Management · <strong>Page</strong> — Date range, title or slug search, tag filter and article creation. List shows category, title, slug, tags, creation and modification dates and authors, actions and pagination.</p>
+<p><strong>Proposed design</strong> · Web editor · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Title, slug, tags, revision, author, modified, publication state</li>
+<li>Starting tables — <a href="../data.html#content_revision">content_revision</a></li>
+<li>Route — <code>/admin/storefront/007</code> · read grant <code>storefront.007.read</code></li>
+<li>Acceptance check — Prevent duplicate live paths.</li>
+</ul>
+<h2 id="008-ai-chat-bot">008 · AI Chat Bot</h2>
+<p>Web Management · <strong>Page</strong> — Chat options, message field, clear and send. Selecting the sidebar link automatically presented a setup dialog with API key, system prompt, model, name, description, initial options and question/answer entries. No interaction with the dialog. Treat this destination as setup-sensitive.</p>
+<p><strong>Proposed design</strong> · Web editor · <a href="../ui.html#settings">Settings</a></p>
+<p>Inherited values / scoped override / effective preview. Show a before-and-after diff and save explicitly.</p>
+<ul>
+<li>Fields or columns — Model, name, prompt, options, FAQ, secret reference</li>
+<li>Starting tables — <a href="../data.html#integration">integration</a></li>
+<li>Route — <code>/admin/storefront/008</code> · read grant <code>storefront.008.read</code></li>
+<li>Acceptance check — Only allow secret replacement and redact logs.</li>
+</ul>
+<h2 id="009-templates">009 · Templates</h2>
+<p>Web / Size Guide Builder · <strong>Page</strong> — Size guides offer five fixed visual templates and a new template option. Product Assignment includes preview.</p>
+<p><strong>Proposed design</strong> · Web editor · <a href="../ui.html#studio">Studio</a></p>
+<p>Version list / editor / preview. Save a draft, compare to live, then publish an approved revision.</p>
+<ul>
+<li>Fields or columns — Guide, units, measurements, product, preview</li>
+<li>Starting tables — <a href="../data.html#size_guide">size_guide</a>, <a href="../data.html#product_guide">product_guide</a></li>
+<li>Route — <code>/admin/storefront/009</code> · read grant <code>storefront.009.read</code></li>
+<li>Acceptance check — Block mixed units without conversion.</li>
+</ul>
+<h2 id="010-products">010 · Products</h2>
+<p>Web / Size Guide Builder · <strong>Page</strong> — Size guides offer five fixed visual templates and a new template option. Product Assignment includes preview.</p>
+<p><strong>Proposed design</strong> · Web editor · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Product, category, current guide, proposed guide, preview</li>
+<li>Starting tables — <a href="../data.html#size_guide">size_guide</a>, <a href="../data.html#product_guide">product_guide</a>, <a href="../data.html#product">product</a></li>
+<li>Route — <code>/admin/storefront/010</code> · read grant <code>storefront.010.read</code></li>
+<li>Acceptance check — Block mixed units without conversion.</li>
+</ul>
+<h2 id="011-analytics-amp-tracking">011 · Analytics &amp; Tracking</h2>
+<p>Web · <strong>Page</strong> — Analytics overview, setup, channels, head scripts, search, history and links.</p>
+<p><strong>Proposed design</strong> · Web editor · <a href="../ui.html#settings">Settings</a></p>
+<p>Inherited values / scoped override / effective preview. Show a before-and-after diff and save explicitly.</p>
+<ul>
+<li>Fields or columns — Site, provider, container, consent, event, status</li>
+<li>Starting tables — <a href="../data.html#site">site</a>, <a href="../data.html#integration">integration</a></li>
+<li>Route — <code>/admin/storefront/011</code> · read grant <code>storefront.011.read</code></li>
+<li>Acceptance check — Gate tracking on consent and forbid arbitrary scripts.</li>
+</ul>
+<h2 id="012-tag-manager-setup">012 · Tag Manager Setup</h2>
+<p>Web · <strong>Page</strong> — Tag manager provisioning fields for client, server container, Meta Pixel and Conversions API, optional TikTok Pixel and Events API. Re-provision control.</p>
+<p><strong>Proposed design</strong> · Web editor · <a href="../ui.html#settings">Settings</a></p>
+<p>Inherited values / scoped override / effective preview. Show a before-and-after diff and save explicitly.</p>
+<ul>
+<li>Fields or columns — Site, provider, container, consent, event, status</li>
+<li>Starting tables — <a href="../data.html#site">site</a>, <a href="../data.html#integration">integration</a></li>
+<li>Route — <code>/admin/storefront/012</code> · read grant <code>storefront.012.read</code></li>
+<li>Acceptance check — Gate tracking on consent and forbid arbitrary scripts.</li>
+</ul>
+<h2 id="013-storefront-arrangement">013 · Storefront Arrangement</h2>
+<p>Web · <strong>Page</strong> — Observed in the original Chrome view. New Arrivals, Offers, Trending and Best Sellers sections, product search and count, drag ordering, reset and save. The empty-state guidance links New Arrivals membership to a product flag.</p>
+<p><strong>Proposed design</strong> · Web editor · <a href="../ui.html#studio">Studio</a></p>
+<p>Version list / editor / preview. Save a draft, compare to live, then publish an approved revision.</p>
+<ul>
+<li>Fields or columns — Section, product, position, eligibility</li>
+<li>Starting tables — <a href="../data.html#merchandising">merchandising</a>, <a href="../data.html#product">product</a></li>
+<li>Route — <code>/admin/storefront/013</code> · read grant <code>storefront.013.read</code></li>
+<li>Acceptance check — Detect concurrent reorder before publishing.</li>
+</ul>
+<a href="../README.html">Guide</a>　<a href="../index.html">Page explorer</a></html>

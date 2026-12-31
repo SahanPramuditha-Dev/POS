@@ -1,0 +1,301 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex · stock</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#182b42;margin:30px auto;padding:0 5%;max-width:1080px}a{color:#006665}h1,h2,h3{line-height:1.2;scroll-margin:20px}h2{margin-top:44px;color:#12436a}p,li{max-width:82ch}div,pre{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:10px;text-align:left;border:1px solid #d8e4ed;vertical-align:top}th,pre{background:#edf5fa}pre{padding:18px}code{overflow-wrap:anywhere}tr:nth-child(even){background:#f6fafb}@media print{div,pre{overflow:visible}pre{white-space:pre-wrap}tr{break-inside:avoid}}</style><a href="../README.html">Guide</a>　<a href="../index.html">Page explorer</a><h1 id="stock">Stock</h1>
+<p><a href="../README.html">Handbook</a> · <a href="../ui.html">UI patterns</a> · <a href="../data.html">Database</a></p>
+<p>All designs are proposals. Shared audit notes may cover adjacent pages. Only the evidence paragraph describes the reference.</p>
+<h2 id="027-opening-stock">027 · Opening Stock</h2>
+<p>Stock Management · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Opening date, bin, SKU, quantity, cost, reference</li>
+<li>Starting tables — <a href="../data.html#stock_event">stock_event</a>, <a href="../data.html#bin">bin</a></li>
+<li>Route — <code>/admin/stock/027</code> · read grant <code>stock.027.read</code></li>
+<li>Acceptance check — Replaying an accepted opening row never adds stock twice.</li>
+<li>Codex recommendation — Stage SKU, lot, bin, opening quantity, unit cost and cutoff. Compare extended values to opening inventory accounts.</li>
+</ul>
+<h2 id="028-purchase-order">028 · Purchase Order</h2>
+<p>Stock Management · <strong>Page</strong> — Purchase order code and date, supplier, requested warehouse, note, status, product, previous and current cost, quantity, cost amount, save and clear.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Supplier, warehouse, SKU, ordered qty, unit cost, total</li>
+<li>Starting tables — <a href="../data.html#purchase_order">purchase_order</a>, <a href="../data.html#purchase_line">purchase_line</a></li>
+<li>Route — <code>/admin/stock/028</code> · read grant <code>stock.028.read</code></li>
+<li>Acceptance check — Require positive quantities and approved supplier.</li>
+</ul>
+<h2 id="029-goods-received-note">029 · Goods Received Note</h2>
+<p>Stock Management · <strong>Page</strong> — Goods receipt code, supplier, cost and profit margins, receipt date, status, invoice number and date, notes, new product, Excel upload, template download, save, print and clear.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Receipt, supplier, PO line, batch, quantity, bin, assignee</li>
+<li>Starting tables — <a href="../data.html#receipt">receipt</a>, <a href="../data.html#batch">batch</a>, <a href="../data.html#bin">bin</a>, <a href="../data.html#stock_event">stock_event</a></li>
+<li>Route — <code>/admin/stock/029</code> · read grant <code>stock.029.read</code></li>
+<li>Acceptance check — Receive once and keep staging stock unavailable until put away.</li>
+</ul>
+<h2 id="030-put-away-task">030 · Put Away Task</h2>
+<p>Stock Management · <strong>Page</strong> — Put-away user, status, overall note, save, save and print, clear.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Receipt, assigned user, source, target bin, quantity, status, note</li>
+<li>Starting tables — <a href="../data.html#receipt">receipt</a>, <a href="../data.html#batch">batch</a>, <a href="../data.html#bin">bin</a>, <a href="../data.html#stock_event">stock_event</a></li>
+<li>Route — <code>/admin/stock/030</code> · read grant <code>stock.030.read</code></li>
+<li>Acceptance check — Receive once and keep staging stock unavailable until put away.</li>
+</ul>
+<h2 id="031-current-stock">031 · Current Stock</h2>
+<p>Stock / Stock View · <strong>Page</strong> — Current stock requires explicit loading and offers item search. History has date range, export and print.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Warehouse, bin, SKU, batch, opening, in, out, reserved, available</li>
+<li>Starting tables — <a href="../data.html#stock_event">stock_event</a>, <a href="../data.html#reservation">reservation</a></li>
+<li>Route — <code>/admin/stock/031</code> · read grant <code>stock.031.read</code></li>
+<li>Acceptance check — Opening plus signed events must equal closing.</li>
+</ul>
+<h2 id="032-stock-history">032 · Stock History</h2>
+<p>Stock / Stock View · <strong>Page</strong> — Current stock requires explicit loading and offers item search. History has date range, export and print.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Warehouse, bin, SKU, batch, opening, in, out, reserved, available</li>
+<li>Starting tables — <a href="../data.html#stock_event">stock_event</a>, <a href="../data.html#reservation">reservation</a></li>
+<li>Route — <code>/admin/stock/032</code> · read grant <code>stock.032.read</code></li>
+<li>Acceptance check — Opening plus signed events must equal closing.</li>
+</ul>
+<h2 id="033-stock-movement">033 · Stock Movement</h2>
+<p>Stock / Stock View · <strong>Page</strong> — Search and date bounds, SKU, title, warehouse opening stock, last receipt quantity and date, balance after receipt, current balance and total sold. Export and print.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Warehouse, bin, SKU, batch, opening, in, out, reserved, available</li>
+<li>Starting tables — <a href="../data.html#stock_event">stock_event</a>, <a href="../data.html#reservation">reservation</a></li>
+<li>Route — <code>/admin/stock/033</code> · read grant <code>stock.033.read</code></li>
+<li>Acceptance check — Opening plus signed events must equal closing.</li>
+</ul>
+<h2 id="034-inter-location-transfer">034 · Inter-Location Transfer</h2>
+<p>Stock / Stock Transfer · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Source, destination, SKU, requested, sent, received, variance</li>
+<li>Starting tables — <a href="../data.html#transfer">transfer</a>, <a href="../data.html#transfer_line">transfer_line</a>, <a href="../data.html#stock_event">stock_event</a></li>
+<li>Route — <code>/admin/stock/034</code> · read grant <code>stock.034.read</code></li>
+<li>Acceptance check — Sending ten and receiving seven leaves three in transit.</li>
+<li>Codex recommendation — Show free units by bin, approved quantity, transfer manifest and remaining in transit. Scan source and destination separately.</li>
+</ul>
+<h2 id="035-outlet-stock-requisition">035 · Outlet Stock Requisition</h2>
+<p>Stock / Stock Transfer · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Requesting outlet, fulfilling outlet, SKU, requested, approved, priority</li>
+<li>Starting tables — <a href="../data.html#transfer">transfer</a>, <a href="../data.html#transfer_line">transfer_line</a></li>
+<li>Route — <code>/admin/stock/035</code> · read grant <code>stock.035.read</code></li>
+<li>Acceptance check — Two concurrent approvals cannot allocate the same units.</li>
+<li>Codex recommendation — Calculate proposed replenishment from minimum stock, reservations and open requests. Let the source outlet accept fewer units with a reason.</li>
+</ul>
+<h2 id="036-inter-location-receive">036 · Inter-Location Receive</h2>
+<p>Stock / Stock Receive · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Source, destination, SKU, requested, sent, received, variance</li>
+<li>Starting tables — <a href="../data.html#transfer">transfer</a>, <a href="../data.html#transfer_line">transfer_line</a>, <a href="../data.html#stock_event">stock_event</a></li>
+<li>Route — <code>/admin/stock/036</code> · read grant <code>stock.036.read</code></li>
+<li>Acceptance check — Damaged goods enter quarantine and never increase sellable stock.</li>
+<li>Codex recommendation — Scan manifest and destination bin. Split quantities between accepted, damaged and missing with evidence for exceptions.</li>
+</ul>
+<h2 id="037-poq-receive">037 · POQ Receive</h2>
+<p>Stock / Stock Receive · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Source, destination, SKU, requested, sent, received, variance</li>
+<li>Starting tables — <a href="../data.html#transfer">transfer</a>, <a href="../data.html#transfer_line">transfer_line</a>, <a href="../data.html#stock_event">stock_event</a></li>
+<li>Route — <code>/admin/stock/037</code> · read grant <code>stock.037.read</code></li>
+<li>Acceptance check — No stock event is possible until the document type is confirmed.</li>
+<li>Codex recommendation — Keep POQ as an unresolved reference term. Prototype a source lookup and expected versus scanned quantities with posting disabled pending clarification.</li>
+</ul>
+<h2 id="038-web-order-consolidation">038 · Web Order Consolidation</h2>
+<p>Stock / Stock Receive · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#queue">Queue</a></p>
+<p>Age and state filters / selectable rows / selected count / transition review. Show each rejected row.</p>
+<ul>
+<li>Fields or columns — Order, source outlet, destination, reserved, received, shortage</li>
+<li>Starting tables — <a href="../data.html#sales_order">sales_order</a>, <a href="../data.html#order_line">order_line</a>, <a href="../data.html#reservation">reservation</a>, <a href="../data.html#transfer">transfer</a></li>
+<li>Route — <code>/admin/stock/038</code> · read grant <code>stock.038.read</code></li>
+<li>Acceptance check — An incomplete order requires an explicit split-shipment decision before release.</li>
+<li>Codex recommendation — Group reservations by web order. Show each source parcel, expected lines, received lines and missing pieces.</li>
+</ul>
+<h2 id="039-new-supplier">039 · New Supplier</h2>
+<p>Stock / Supplier · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Supplier code, name, city, country, email, phone</li>
+<li>Starting tables — <a href="../data.html#party">party</a></li>
+<li>Route — <code>/admin/stock/039</code> · read grant <code>stock.039.read</code></li>
+<li>Acceptance check — A possible match opens comparison without overwriting a supplier.</li>
+<li>Codex recommendation — Check supplier duplicates using normalized name and registration reference. Store lead time, payment terms and return window.</li>
+</ul>
+<h2 id="040-supplier-list">040 · Supplier List</h2>
+<p>Stock / Supplier · <strong>Page</strong> — Supplier code, name, city, country, email, search, add, export, edit and remove.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Supplier code, name, city, country, contact, status</li>
+<li>Starting tables — <a href="../data.html#party">party</a></li>
+<li>Route — <code>/admin/stock/040</code> · read grant <code>stock.040.read</code></li>
+<li>Acceptance check — Retain linked purchases when deactivating.</li>
+</ul>
+<h2 id="041-barcode-print">041 · Barcode Print</h2>
+<p>Stock · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#print">Print</a></p>
+<p>Selection / template / copy count / preview. Require explicit print and distinguish reprints.</p>
+<ul>
+<li>Fields or columns — SKU, barcode, label size, copies</li>
+<li>Starting tables — <a href="../data.html#sku">sku</a></li>
+<li>Route — <code>/admin/stock/041</code> · read grant <code>stock.041.read</code></li>
+<li>Acceptance check — Scanning the preview value resolves only the intended SKU.</li>
+<li>Codex recommendation — Preview label format, SKU, variant, barcode type and copies by bin. Separate damaged-label reprints.</li>
+</ul>
+<h2 id="042-grn-wise">042 · GRN Wise</h2>
+<p>Stock / Return Note / Supplier Return · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Supplier, receipt, batch, item, quantity, reason, credit</li>
+<li>Starting tables — <a href="../data.html#return_note">return_note</a>, <a href="../data.html#return_line">return_line</a>, <a href="../data.html#batch">batch</a></li>
+<li>Route — <code>/admin/stock/042</code> · read grant <code>stock.042.read</code></li>
+<li>Acceptance check — A supplier mismatch blocks submission.</li>
+<li>Codex recommendation — Select a receipt and show each batch with received, previously returned and eligible quantities. Link expected supplier credit.</li>
+</ul>
+<h2 id="043-item-wise">043 · Item Wise</h2>
+<p>Stock / Return Note / Supplier Return · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Supplier, receipt, batch, item, quantity, reason, credit</li>
+<li>Starting tables — <a href="../data.html#return_note">return_note</a>, <a href="../data.html#return_line">return_line</a>, <a href="../data.html#batch">batch</a></li>
+<li>Route — <code>/admin/stock/043</code> · read grant <code>stock.043.read</code></li>
+<li>Acceptance check — The sum of lot allocations must match the requested return.</li>
+<li>Codex recommendation — Search by SKU then allocate the return to eligible lots and their original costs.</li>
+</ul>
+<h2 id="044-invoice-wise">044 · Invoice Wise</h2>
+<p>Stock / Return Note / Customer Return · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Outlet, invoice, item, sold, previously returned, reason, refund</li>
+<li>Starting tables — <a href="../data.html#return_note">return_note</a>, <a href="../data.html#return_line">return_line</a>, <a href="../data.html#invoice">invoice</a></li>
+<li>Route — <code>/admin/stock/044</code> · read grant <code>stock.044.read</code></li>
+<li>Acceptance check — Returning one discounted item cannot refund its full list price.</li>
+<li>Codex recommendation — Look up the invoice and show net paid by line after discounts, prior credits and original tender.</li>
+</ul>
+<h2 id="045-item-wise">045 · Item Wise</h2>
+<p>Stock / Return Note / Customer Return · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Outlet, invoice, item, sold, previously returned, reason, refund</li>
+<li>Starting tables — <a href="../data.html#return_note">return_note</a>, <a href="../data.html#return_line">return_line</a>, <a href="../data.html#invoice">invoice</a></li>
+<li>Route — <code>/admin/stock/045</code> · read grant <code>stock.045.read</code></li>
+<li>Acceptance check — A barcode alone cannot issue cash.</li>
+<li>Codex recommendation — Scan an item and find eligible original purchases. Route missing receipts to a manager exception queue.</li>
+</ul>
+<h2 id="046-outlet-wise">046 · Outlet Wise</h2>
+<p>Stock / Return Note / Customer Return · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Outlet, invoice, item, sold, previously returned, reason, refund</li>
+<li>Starting tables — <a href="../data.html#return_note">return_note</a>, <a href="../data.html#return_line">return_line</a>, <a href="../data.html#invoice">invoice</a></li>
+<li>Route — <code>/admin/stock/046</code> · read grant <code>stock.046.read</code></li>
+<li>Acceptance check — A cross-outlet return increases only the receiving location after inspection.</li>
+<li>Codex recommendation — Show selling and receiving outlets with inventory destination, clearing account and approval status.</li>
+</ul>
+<h2 id="047-warehouse">047 · Warehouse</h2>
+<p>Stock / Stock Location · <strong>Page</strong> — Warehouse and bin views both expose search, modify and remove.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Outlet, warehouse, bin code, name, active</li>
+<li>Starting tables — <a href="../data.html#warehouse">warehouse</a>, <a href="../data.html#bin">bin</a></li>
+<li>Route — <code>/admin/stock/047</code> · read grant <code>stock.047.read</code></li>
+<li>Acceptance check — Block deactivation while nonzero stock remains.</li>
+</ul>
+<h2 id="048-bin">048 · Bin</h2>
+<p>Stock / Stock Location · <strong>Page</strong> — Warehouse and bin views both expose search, modify and remove.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Outlet, warehouse, bin code, name, active</li>
+<li>Starting tables — <a href="../data.html#warehouse">warehouse</a>, <a href="../data.html#bin">bin</a></li>
+<li>Route — <code>/admin/stock/048</code> · read grant <code>stock.048.read</code></li>
+<li>Acceptance check — Block deactivation while nonzero stock remains.</li>
+</ul>
+<h2 id="049-new-price-tag">049 · New Price Tag</h2>
+<p>Stock / Price Tag · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Product, price tier, stock level, value, effective date</li>
+<li>Starting tables — <a href="../data.html#price">price</a>, <a href="../data.html#sku">sku</a></li>
+<li>Route — <code>/admin/stock/049</code> · read grant <code>stock.049.read</code></li>
+<li>Acceptance check — A future sale price cannot be printed as the current shelf price without a dated label.</li>
+<li>Codex recommendation — Preview currency, label dimensions, price tier, effective dates and a sample barcode.</li>
+</ul>
+<h2 id="050-price-tag-list">050 · Price Tag List</h2>
+<p>Stock / Price Tag · <strong>Page</strong> — Product, stock quantity and level, sale, wholesale, retail, special and web prices, creation date, search, export, print, edit and remove.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#print">Print</a></p>
+<p>Selection / template / copy count / preview. Require explicit print and distinguish reprints.</p>
+<ul>
+<li>Fields or columns — SKU, channel, retail, wholesale, web, effective date, copies</li>
+<li>Starting tables — <a href="../data.html#price">price</a>, <a href="../data.html#sku">sku</a></li>
+<li>Route — <code>/admin/stock/050</code> · read grant <code>stock.050.read</code></li>
+<li>Acceptance check — Preview the selected price tier before print.</li>
+</ul>
+<h2 id="051-new-stock-take">051 · New Stock Take</h2>
+<p>Stock / Stock Take · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Bin, cutoff, SKU, counted, expected, discrepancy</li>
+<li>Starting tables — <a href="../data.html#stock_count">stock_count</a>, <a href="../data.html#count_line">count_line</a></li>
+<li>Route — <code>/admin/stock/051</code> · read grant <code>stock.051.read</code></li>
+<li>Acceptance check — A blank count is never interpreted as zero.</li>
+<li>Codex recommendation — Assign counters by aisle and freeze an as-of snapshot. Offer blind count and separate recount for outliers.</li>
+</ul>
+<h2 id="052-stock-take-list">052 · Stock Take List</h2>
+<p>Stock / Stock Take · <strong>Page</strong> — Stock take list has date bounds, item search, export and print.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Count reference, date, bin, status, lines, discrepancy</li>
+<li>Starting tables — <a href="../data.html#stock_count">stock_count</a>, <a href="../data.html#count_line">count_line</a></li>
+<li>Route — <code>/admin/stock/052</code> · read grant <code>stock.052.read</code></li>
+<li>Acceptance check — Distinguish uncounted from zero and approve variance.</li>
+</ul>
+<h2 id="053-sale-price-adjustment">053 · Sale Price Adjustment</h2>
+<p>Stock / Adjustments · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Batch, SKU, old value, revised value, reason, impact</li>
+<li>Starting tables — <a href="../data.html#price">price</a>, <a href="../data.html#batch">batch</a>, <a href="../data.html#audit_event">audit_event</a></li>
+<li>Route — <code>/admin/stock/053</code> · read grant <code>stock.053.read</code></li>
+<li>Acceptance check — Existing accepted orders preserve the quoted price.</li>
+<li>Codex recommendation — Compare old and new selling prices by channel. Flag low margins and overlapping campaigns before scheduling.</li>
+</ul>
+<h2 id="054-cost-price-adjustment">054 · Cost Price Adjustment</h2>
+<p>Stock / Adjustments · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Stock controller · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Batch, SKU, old value, revised value, reason, impact</li>
+<li>Starting tables — <a href="../data.html#price">price</a>, <a href="../data.html#batch">batch</a>, <a href="../data.html#audit_event">audit_event</a></li>
+<li>Route — <code>/admin/stock/054</code> · read grant <code>stock.054.read</code></li>
+<li>Acceptance check — No posted sale or closed period is silently rewritten.</li>
+<li>Codex recommendation — Show remaining lot quantity, current valuation, revised unit cost and journal impact. Require finance review.</li>
+</ul>
+<a href="../README.html">Guide</a>　<a href="../index.html">Page explorer</a></html>

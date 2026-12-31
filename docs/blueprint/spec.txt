@@ -1,0 +1,76 @@
+0|Board|invoice order_line shipment_event stock_event|Channel, outlet, dates, net sales, orders, AOV, stock, delay|Count each invoice once even with split tenders
+1|Board|journal posting ledger_account|Period, outlet, revenue, cost, expenses, net income|Exclude drafts and show source freshness
+2|Import|media_asset product|SKU, file, alt text, preview, match|Reject unresolved product identifiers
+3-5|Studio|media_asset content_revision|Section, device, media, position, alt text, version|Preserve published assets when editing drafts
+6|Settings|site entitlement|Site, feature, inherited limit, enabled|Never exceed the tenant entitlement
+7|List|content_revision|Title, slug, tags, author, revision, status|Prevent duplicate live paths
+8|Settings|integration|Model, name, prompt, options, FAQ, secret reference|Only allow secret replacement and redact logs
+9-10|Studio|size_guide product_guide|Guide, units, measurements, product, preview|Block mixed units without conversion
+11-12|Settings|site integration|Site, provider, container, consent, event, status|Gate tracking on consent and forbid arbitrary scripts
+13|Studio|merchandising product|Section, product, position, eligibility|Detect concurrent reorder before publishing
+14-15|Entry|product sku|Product code, title, brand, category, variants, barcode|Reject duplicate variant combinations
+16|List|voucher|Outlet, token suffix, value, balance, expiration|Prevent simultaneous redemption beyond balance
+17-18|List|product sku|Code, title, category, variants, stock, status|Archived items stay on historical invoices
+19|List|product sku|Bundle, component, quantity, price, availability|Block circular bundles and reserve components together
+20-23|List|product sku collection collection_item|Name, code, visibility, parent, product count|Check references before removal and reject hierarchy cycles
+24|List|promotion|Code, rule, discount, start, end, priority|Resolve overlapping discounts deterministically
+25|List|price sku|SKU, outlet, channel, price, valid dates|Do not silently replace an effective price
+26|List|product|Tag, usage count, visibility|Preview affected products before merging tags
+27|Entry|stock_event bin|Opening date, bin, SKU, quantity, cost, reference|Post one opening event per import row
+28|Entry|purchase_order purchase_line|Supplier, warehouse, SKU, ordered qty, unit cost, total|Require positive quantities and approved supplier
+29-30|Entry|receipt batch bin stock_event|Receipt, supplier, PO line, batch, quantity, bin, assignee|Receive once and keep staging stock unavailable until put away
+31-33|List|stock_event reservation|Warehouse, bin, SKU, batch, opening, in, out, reserved, available|Opening plus signed events must equal closing
+34-38|Entry|transfer transfer_line stock_event|Source, destination, SKU, requested, sent, received, variance|Keep partial receipts in transit and disallow same-bin transfer
+39-40|List|party|Supplier code, name, city, country, contact, status|Retain linked purchases when deactivating
+41|Print|sku|SKU, barcode, label size, copies|Validate barcode and show exact label count
+42-43|Entry|return_note return_line batch|Supplier, receipt, batch, item, quantity, reason, credit|Cap at available received quantity
+44-46|Entry|return_note return_line invoice|Outlet, invoice, item, sold, previously returned, reason, refund|Lock sale lines and prevent over-return
+47-48|List|warehouse bin|Outlet, warehouse, bin code, name, active|Block deactivation while nonzero stock remains
+49-50|Print|price sku|SKU, channel, retail, wholesale, web, effective date, copies|Preview the selected price tier before print
+51-52|Entry|stock_count count_line|Bin, cutoff, SKU, counted, expected, discrepancy|Distinguish uncounted from zero and approve variance
+53-54|Entry|price batch audit_event|Batch, SKU, old value, revised value, reason, impact|Keep historical valuations and require independent approval
+55-58|List|courier shipping_rate|Courier, method, district, city, zone, base rate, extra kg|Resolve exactly one effective rate for an address
+59-64|Queue|shipment shipment_line shipment_event|Order, age, barcode, courier, tracking, pieces, state|Validate the prior state and record actor and timestamp
+65|Checkout|sales_order order_line invoice payment|Barcode, item, qty, unit price, discount, tax, tender, balance|Retry a payment without issuing a second invoice
+66-68|Reconcile|cash_shift cash_event payment|Outlet, shift, tender, expected, actual, variance, note|Require a reason for variance and lock closed shifts
+69-72|List|sales_order order_line shipment|Channel, order, customer, date, amount, payment, shipment, reason|Keep cancellation history and release only unfulfilled reservations
+73-75|Entry|cash_shift cash_event|Shift, event type, amount, reason, operator, reference|Require an open shift and reject repeated references
+76-77|Reconcile|cash_shift cash_event|Cashier, opened, closed, float, inflows, withdrawals, balance|Tie each movement to one shift
+78-94|Report|invoice order_line payment sales_order|Period, grouping key, quantity, invoices, sales, cost, profit|Aggregate tenders separately before joining line totals
+95-98|Report|sales_order|Period, document number, customer, status, total|Separate non-invoiced documents from sales
+99-107|Report|transfer_line count_line stock_event|Date, source, destination, SKU, batch, quantity, difference|Summary must reconcile to detail at the same cutoff
+108|Report|price audit_event|SKU, batch, old price, new price, qty, change, user|Value impact equals quantity times price difference
+109-114|Report|purchase_line receipt batch|PO, GRN, supplier, product, ordered, received, outstanding, cost|Include partial receipts without duplicating PO quantity
+115|Report|cash_shift cash_event|Outlet, date, opening, sales, refunds, closing, variance|Separate open shifts from posted totals
+116-119|Report|shipment shipment_line order_line|Dispatch, courier, invoice, item, tracking, amount|Allocate by shipped quantity on split dispatch
+120-135|Report|settlement allocation bill posting|Party, reference, due date, original, allocated, open, overdue days|Age outstanding amounts at the selected cutoff
+136-142|Report|return_note return_line|Return, source, item, party, reason, quantity, credit|Exclude draft notes and group supplier and customer returns separately
+143-145|Report|audit_event sales_order|Reference, date, reason, actor, reversed amount|Keep voids separate from paid refunds
+146-149|Studio|report_definition|Source, allowed fields, dimensions, measures, chart, access|Run only approved read models under the viewer scope
+150|List|party|Customer code, name, masked contact, points, last sale|Preview duplicates and preserve both record histories
+151-152|Print|party|Customer, opaque identifier, template, copies|Never encode contact details in the label
+153|Import|party|External ID, phone, points, consent, validation|Deduplicate by source key and retain consent provenance
+154-155|Studio|survey response|Survey, question, answer type, version, responses|Keep answers linked to the original question version
+156-159|List|staff party|Code, name, designation, outlet, status|Deactivation must revoke outlet access separately
+160-161|Entry|roster staff|Employee, outlet, date, start, end, conflicts|Detect overnight overlaps in outlet time
+162-163|Entry|journal posting party|Party, side, opening date, reference, amount, offset|Balance through a controlled opening account
+164-166|Reconcile|ledger_account journal posting|Petty cash fund, voucher, purpose, receipt, amount, balance|Do not reimburse the same voucher twice
+167-169|List|ledger_account posting settlement|Account, date, reference, debit, credit, running balance, clearance|Keep uncleared cheques separate from cleared cash
+170-176|List|party bill settlement|Counterparty, reference, type, date, due, paid, balance|Distinguish advances from revenue and retain credit links
+177-182|Reconcile|settlement allocation invoice bill|Party, method, amount, references, applied, unapplied|Total allocations cannot exceed settlement
+183-185|Entry|cost_sheet sku|Template, product, batch, materials, labor, cut quantity, unit cost|Require positive output and version all inputs
+186-191|Settings|membership outlet|Identity, role, outlet scope, capabilities, status|Deny self-elevation and removal of the last administrator
+192|List|audit_event|Actor, time, path, action, subject, masked metadata|Display sanitized history without reissuing commands
+193|Settings|membership|User, outlet, purpose, expiration, revocation|Never display an existing code or store plaintext
+194|Settings|notification preference|Event, outlet, user, bell, popup, push|Respect channel opt-out and browser permissions
+195-196|Settings|integration entitlement|Provider, mode, status, capabilities, last check|Validate credentials on server and isolate test configuration
+197|Settings|preference audit_event|Cache scope, key class, expiry, last refresh|Never offer tenant-wide flush without explicit scope
+198-199|Import|command_log shipping_rate|File, row, city, mapping, result, error|Stage and validate before committing rows
+200-205|List|integration mapping outbox|Provider, remote key, local SKU or invoice, last sync, error|Retry only failed mappings with stable external keys
+206|Reconcile|payout sales_order|Period, remote order, local bill, gross, fees, refunds, net, gap|Flag unmatched and partially settled orders
+207|List|mapping sku|SKU, image, remote name, local price, remote price, status|Validate currency and required fields before export
+208|Queue|approval audit_event|Requester, target, priority, age, reviewer, decision|Prevent self-approval and invalidate changed requests
+209-211|List|notification|Recipient mask, channel, template, schedule, status, attempts|Keep message content private and delivery retries idempotent
+212|Studio|content_revision preference|Document, layout, version, default, preview|Issued documents must retain their original layout
+213|Settings|site preference|Outlet, web, publishing, invoice, print, stock priority|Preview effective overrides before applying
+214|Settings|preference|Context, action, shortcut, default, conflict|Detect duplicate combinations and preserve keyboard navigation

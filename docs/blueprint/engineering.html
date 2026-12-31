@@ -1,0 +1,180 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex · engineering</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#182b42;margin:30px auto;padding:0 5%;max-width:1080px}a{color:#006665}h1,h2,h3{line-height:1.2;scroll-margin:20px}h2{margin-top:44px;color:#12436a}p,li{max-width:82ch}div,pre{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:10px;text-align:left;border:1px solid #d8e4ed;vertical-align:top}th,pre{background:#edf5fa}pre{padding:18px}code{overflow-wrap:anywhere}tr:nth-child(even){background:#f6fafb}@media print{div,pre{overflow:visible}pre{white-space:pre-wrap}tr{break-inside:avoid}}</style><a href="README.html">Guide</a>　<a href="index.html">Page explorer</a><h1 id="implementation-contracts">Implementation contracts</h1>
+<p>This is a proposed modular backend. Browser routes in the register are stable planning IDs. API routes below describe domain resources rather than one API per screen.</p>
+<h2 id="boundaries-and-authorization">Boundaries and authorization</h2>
+<div><table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Default scope</th>
+<th>Explicit restrictions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform operator</td>
+<td>Organizations, packages, sites and operations</td>
+<td>No merchant ledger, customer export or standing impersonation</td>
+</tr>
+<tr>
+<td>Tenant owner</td>
+<td>Assigned organization, outlet administration, delegation</td>
+<td>Cannot override platform caps or approve own exception</td>
+</tr>
+<tr>
+<td>Cashier</td>
+<td>Own shift, customer lookup, sale and permitted return requests</td>
+<td>No cost visibility, permission edits or unrestricted refunds</td>
+</tr>
+<tr>
+<td>Stock controller</td>
+<td>Assigned warehouses, receipts, counts and transfers</td>
+<td>No approval of own variance or accounting close</td>
+</tr>
+<tr>
+<td>Dispatcher</td>
+<td>Assigned queues, packing and courier references</td>
+<td>Only shipping contact data, no purchase cost</td>
+</tr>
+<tr>
+<td>Web editor</td>
+<td>Draft catalog content, assets, articles and preview</td>
+<td>Publish grant separate from editing</td>
+</tr>
+<tr>
+<td>Accountant</td>
+<td>Authorized ledgers, settlement and reconciliation</td>
+<td>Posting, reversal and period close are distinct grants</td>
+</tr>
+<tr>
+<td>Analyst</td>
+<td>Approved datasets, masked and aggregated by default</td>
+<td>Exports and personal detail require separate grants</td>
+</tr>
+<tr>
+<td>Shopper</td>
+<td>Published site and own records</td>
+<td>No merchant APIs</td>
+</tr>
+</tbody>
+</table></div>
+<p>Read grants in the register map a page to allowed queries. Model commands independently, e.g. stock.receive, stock.variance.approve, sale.refund, shift.close, site.publish and report.export. Require a fresh decision on the server. Derived grants must never be broader than the underlying data access.</p>
+<h2 id="api-conventions">API conventions</h2>
+<p>Use /v1, authenticated context, ISO timestamps and decimal strings. Resolve public tenant by verified host. For merchant requests verify outlet scope against membership. Require an Idempotency-Key on commands and If-Match for versioned edits. Bind replay records to actor, operation, tenant and request digest. Same key and body returns original result. Same key with different body returns 409.</p>
+<div><table>
+<thead>
+<tr>
+<th>Method and path</th>
+<th>Input</th>
+<th>Result and rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET /me/context</td>
+<td>Session</td>
+<td>Authorized outlets, effective modules, grants and limits</td>
+</tr>
+<tr>
+<td>POST /control/organizations</td>
+<td>Slug, owner reference, plan version, preset</td>
+<td>Draft organization and provisioning job</td>
+</tr>
+<tr>
+<td>PATCH /control/organizations/{id}/features</td>
+<td>Feature, source, expiry, version</td>
+<td>Effective diff and audit event</td>
+</tr>
+<tr>
+<td>GET /products</td>
+<td>Query, category, status, cursor</td>
+<td>Permitted SKU summaries and next cursor</td>
+</tr>
+<tr>
+<td>POST /products</td>
+<td>Code, title, option matrix</td>
+<td>Master and unique variants in one transaction</td>
+</tr>
+<tr>
+<td>POST /receipts/{id}/post</td>
+<td>Expected version and accepted quantities</td>
+<td>Staging events or complete rollback</td>
+</tr>
+<tr>
+<td>GET /stock/availability</td>
+<td>Outlet, SKU, requested quantity</td>
+<td>Available units and observation time</td>
+</tr>
+<tr>
+<td>POST /transfers/{id}/receive</td>
+<td>Line IDs, quantities and destination bins</td>
+<td>Partial or complete receipt with discrepancy list</td>
+</tr>
+<tr>
+<td>POST /orders</td>
+<td>Channel, outlet, item IDs and quantities, quote version</td>
+<td>Server totals, reservation expiry and order reference</td>
+</tr>
+<tr>
+<td>POST /orders/{id}/payment-attempts</td>
+<td>Method, amount, provider token reference</td>
+<td>Pending or confirmed attempt</td>
+</tr>
+<tr>
+<td>POST /hooks/{provider}</td>
+<td>Verified signature, timestamp, unique remote event</td>
+<td>Acknowledge durable receipt and deduplicate</td>
+</tr>
+<tr>
+<td>POST /shipments/{id}/transitions</td>
+<td>Prior version, desired state and scan references</td>
+<td>Updated state and immutable shipment event</td>
+</tr>
+<tr>
+<td>POST /returns</td>
+<td>Invoice line, quantity, reason and requested remedy</td>
+<td>Review request with refundable ceiling</td>
+</tr>
+<tr>
+<td>POST /shifts/{id}/counts</td>
+<td>Tender amounts and reason</td>
+<td>Variance and approval status</td>
+</tr>
+<tr>
+<td>POST /settlements/{id}/allocations</td>
+<td>Target references and decimal amounts</td>
+<td>Unapplied amount and balanced entries</td>
+</tr>
+<tr>
+<td>POST /reports/{key}/runs</td>
+<td>Period, outlet IDs, grouping, selected columns</td>
+<td>Snapshot ID and rows or 202 job ID</td>
+</tr>
+<tr>
+<td>POST /sites/{id}/publications</td>
+<td>Approved revision and current version</td>
+<td>New live pointer and scoped cache event</td>
+</tr>
+<tr>
+<td>GET /public/products/{slug}</td>
+<td>Validated site context</td>
+<td>Public fields and availability only</td>
+</tr>
+</tbody>
+</table></div>
+<p>Example request for a synthetic order</p>
+<pre><code class="language-json">{&quot;channel&quot;:&quot;web&quot;,&quot;outlet&quot;:&quot;demo-west&quot;,&quot;quoteVersion&quot;:&quot;q7&quot;,&quot;items&quot;:[{&quot;sku&quot;:&quot;TEE-NAVY-M&quot;,&quot;quantity&quot;:&quot;2&quot;}]}
+</code></pre>
+<p>Example conflict response</p>
+<pre><code class="language-json">{&quot;code&quot;:&quot;INSUFFICIENT_STOCK&quot;,&quot;field&quot;:&quot;items[0].quantity&quot;,&quot;available&quot;:&quot;1&quot;,&quot;retryable&quot;:false,&quot;traceId&quot;:&quot;example-17&quot;}
+</code></pre>
+<p>Use 401 for expired authentication, 403 for denied operations, 404 for resources outside visibility, 409 for conflicts, 422 for validation and 429 for rate limits. On ambiguous 5xx responses check command status before resubmitting. Never log secrets or full customer payloads.</p>
+<h2 id="operations">Operations</h2>
+<ul>
+<li>Separate environments and synthetic fixtures. Use versioned expand/backfill/contract migrations, prove rollback with a restored snapshot and run permission regression tests on every release.</li>
+<li>Keep encrypted backups and point-in-time recovery. Proposed pilot targets are 15 minutes of maximum data loss and four hours to restore. Test restores before onboarding and quarterly. Document customer-specific contractual targets separately.</li>
+<li>Observe queue age, payment uncertainty, negative availability, unresolved payouts, report latency, authorization denials and publication errors. Link requests, jobs and events using a correlation ID. Keep tenant names and raw records out of shared telemetry.</li>
+<li>Restrict integrations to approved endpoints. Verify provider signatures and timestamps. Keep per-tenant secrets outside application logs. Run uploads through size, format and content validation before preview. Serve private assets using expiring access.</li>
+<li>Treat generated reports as untrusted query plans. Allowlist fields and aggregates, bind parameters, enforce scope, query cost, time and row limits. Do not execute AI-generated SQL or expose raw connection credentials.</li>
+<li>Offline pilot policy allows cached catalog viewing and local drafts only. Revalidate price, stock and permissions after reconnect. Offline payments and fiscal receipts require separately approved reconciliation rules.</li>
+</ul>
+<a href="README.html">Guide</a>　<a href="index.html">Page explorer</a></html>

@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex · access</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#182b42;margin:30px auto;padding:0 5%;max-width:1080px}a{color:#006665}h1,h2,h3{line-height:1.2;scroll-margin:20px}h2{margin-top:44px;color:#12436a}p,li{max-width:82ch}div,pre{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:10px;text-align:left;border:1px solid #d8e4ed;vertical-align:top}th,pre{background:#edf5fa}pre{padding:18px}code{overflow-wrap:anywhere}tr:nth-child(even){background:#f6fafb}@media print{div,pre{overflow:visible}pre{white-space:pre-wrap}tr{break-inside:avoid}}</style><a href="../README.html">Guide</a>　<a href="../index.html">Page explorer</a><h1 id="access">Access</h1>
+<p><a href="../README.html">Handbook</a> · <a href="../ui.html">UI patterns</a> · <a href="../data.html">Database</a></p>
+<p>All designs are proposals. Shared audit notes may cover adjacent pages. Only the evidence paragraph describes the reference.</p>
+<h2 id="186-all-users">186 · All Users</h2>
+<p>User Management · <strong>Page</strong> — User search.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Identity, role, outlet scope, active, last sign-in</li>
+<li>Starting tables — <a href="../data.html#membership">membership</a></li>
+<li>Route — <code>/admin/access/186</code> · read grant <code>access.186.read</code></li>
+<li>Acceptance check — Deny self-elevation and removal of the last administrator.</li>
+</ul>
+<h2 id="187-new-user">187 · New User</h2>
+<p>User Management · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Identity, assigned outlets, role, invitation expiry</li>
+<li>Starting tables — <a href="../data.html#membership">membership</a></li>
+<li>Route — <code>/admin/access/187</code> · read grant <code>access.187.read</code></li>
+<li>Acceptance check — An expired invite cannot create membership.</li>
+<li>Codex recommendation — Invite an identity to named outlets and show effective grants before sending. Use expiring invitations.</li>
+</ul>
+<h2 id="188-all-roles">188 · All Roles</h2>
+<p>User Management · <strong>Page</strong> — Role modification and removal controls.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Role, description, members, permission count, scope</li>
+<li>Starting tables — <a href="../data.html#membership">membership</a></li>
+<li>Route — <code>/admin/access/188</code> · read grant <code>access.188.read</code></li>
+<li>Acceptance check — Deny self-elevation and removal of the last administrator.</li>
+</ul>
+<h2 id="189-new-role">189 · New Role</h2>
+<p>User Management · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Role name, inherited grants, explicit denies, scope</li>
+<li>Starting tables — <a href="../data.html#membership">membership</a></li>
+<li>Route — <code>/admin/access/189</code> · read grant <code>access.189.read</code></li>
+<li>Acceptance check — A user cannot grant a privilege they lack permission to delegate.</li>
+<li>Codex recommendation — Start from a role template and compare proposed grants to the creator's delegation scope.</li>
+</ul>
+<h2 id="190-roles-capabilities">190 · Roles Capabilities</h2>
+<p>User Management · <strong>Page</strong> — Default and module-specific capabilities including cashier, reporting, stock, sales, delivery, employee, customer, product, accounts, user and system groups. Effective permissions were not tested.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#settings">Settings</a></p>
+<p>Inherited values / scoped override / effective preview. Show a before-and-after diff and save explicitly.</p>
+<ul>
+<li>Fields or columns — Module, resource, read, create, approve, export, deny</li>
+<li>Starting tables — <a href="../data.html#membership">membership</a></li>
+<li>Route — <code>/admin/access/190</code> · read grant <code>access.190.read</code></li>
+<li>Acceptance check — Deny self-elevation and removal of the last administrator.</li>
+</ul>
+<h2 id="191-user-settings">191 · User Settings</h2>
+<p>User Management · <strong>Page</strong> — Username, email, current and repeated new password fields, outlet configuration status and save.</p>
+<p><strong>Proposed design</strong> · Account holder · <a href="../ui.html#settings">Settings</a></p>
+<p>Inherited values / scoped override / effective preview. Show a before-and-after diff and save explicitly.</p>
+<ul>
+<li>Fields or columns — Username, email, current password, new password, confirmation</li>
+<li>Starting tables — <a href="../data.html#membership">membership</a>, <a href="../data.html#outlet">outlet</a></li>
+<li>Route — <code>/admin/access/191</code> · read grant <code>access.191.read</code></li>
+<li>Acceptance check — Reauthenticate and revoke obsolete sessions.</li>
+</ul>
+<h2 id="192-user-activity">192 · User Activity</h2>
+<p>User Management · <strong>Page</strong> — Time range, path, advanced search, filter, reset, replay, user, description, IP, device, timestamp, body and metadata inspection.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Actor, time, path, action, subject, masked metadata</li>
+<li>Starting tables — <a href="../data.html#audit_event">audit_event</a></li>
+<li>Route — <code>/admin/access/192</code> · read grant <code>access.192.read</code></li>
+<li>Acceptance check — Display sanitized history without reissuing commands.</li>
+</ul>
+<h2 id="193-user-access-codes">193 · User Access Codes</h2>
+<p>User Management · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#settings">Settings</a></p>
+<p>Inherited values / scoped override / effective preview. Show a before-and-after diff and save explicitly.</p>
+<ul>
+<li>Fields or columns — User, purpose, outlet, issued, expires, revoked</li>
+<li>Starting tables — <a href="../data.html#membership">membership</a></li>
+<li>Route — <code>/admin/access/193</code> · read grant <code>access.193.read</code></li>
+<li>Acceptance check — Previously issued secrets cannot be retrieved from the list.</li>
+<li>Codex recommendation — Show purpose, outlet, expiry and revocation. Use one-time enrollment with separate recovery.</li>
+</ul>
+<h2 id="194-notification-settings">194 · Notification Settings</h2>
+<p>User Management · <strong>Page</strong> — Notification type, outlet and user targeting with bell, popup and browser push channels. Web order received is one event. Reload and save.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#settings">Settings</a></p>
+<p>Inherited values / scoped override / effective preview. Show a before-and-after diff and save explicitly.</p>
+<ul>
+<li>Fields or columns — Event, outlet, user, bell, popup, push</li>
+<li>Starting tables — <a href="../data.html#notification">notification</a>, <a href="../data.html#preference">preference</a></li>
+<li>Route — <code>/admin/access/194</code> · read grant <code>access.194.read</code></li>
+<li>Acceptance check — Respect channel opt-out and browser permissions.</li>
+</ul>
+<a href="../README.html">Guide</a>　<a href="../index.html">Page explorer</a></html>

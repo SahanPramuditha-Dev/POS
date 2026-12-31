@@ -1,0 +1,207 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex · system</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#182b42;margin:30px auto;padding:0 5%;max-width:1080px}a{color:#006665}h1,h2,h3{line-height:1.2;scroll-margin:20px}h2{margin-top:44px;color:#12436a}p,li{max-width:82ch}div,pre{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:10px;text-align:left;border:1px solid #d8e4ed;vertical-align:top}th,pre{background:#edf5fa}pre{padding:18px}code{overflow-wrap:anywhere}tr:nth-child(even){background:#f6fafb}@media print{div,pre{overflow:visible}pre{white-space:pre-wrap}tr{break-inside:avoid}}</style><a href="../README.html">Guide</a>　<a href="../index.html">Page explorer</a><h1 id="system">System</h1>
+<p><a href="../README.html">Handbook</a> · <a href="../ui.html">UI patterns</a> · <a href="../data.html">Database</a></p>
+<p>All designs are proposals. Shared audit notes may cover adjacent pages. Only the evidence paragraph describes the reference.</p>
+<h2 id="195-plug-ins">195 · Plug-Ins</h2>
+<p>System Management · <strong>Page</strong> — Promo and active filters and flags for payment plugins including bank transfer, pay at store, COD, KOKO and Mintpay.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#settings">Settings</a></p>
+<p>Inherited values / scoped override / effective preview. Show a before-and-after diff and save explicitly.</p>
+<ul>
+<li>Fields or columns — Provider, mode, status, capabilities, last check</li>
+<li>Starting tables — <a href="../data.html#integration">integration</a>, <a href="../data.html#entitlement">entitlement</a></li>
+<li>Route — <code>/admin/system/195</code> · read grant <code>system.195.read</code></li>
+<li>Acceptance check — Validate credentials on server and isolate test configuration.</li>
+</ul>
+<h2 id="196-integrations">196 · Integrations</h2>
+<p>System Management · <strong>Limited</strong> — Integrations heading only verified.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Provider, supported actions, connection, last check, error</li>
+<li>Starting tables — <a href="../data.html#integration">integration</a></li>
+<li>Route — <code>/admin/system/196</code> · read grant <code>system.196.read</code></li>
+<li>Acceptance check — Validate credentials on server and isolate test configuration.</li>
+</ul>
+<h2 id="197-cache">197 · Cache</h2>
+<p>System Management · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#settings">Settings</a></p>
+<p>Inherited values / scoped override / effective preview. Show a before-and-after diff and save explicitly.</p>
+<ul>
+<li>Fields or columns — Cache scope, key class, expiry, last refresh</li>
+<li>Starting tables — <a href="../data.html#preference">preference</a>, <a href="../data.html#audit_event">audit_event</a></li>
+<li>Route — <code>/admin/system/197</code> · read grant <code>system.197.read</code></li>
+<li>Acceptance check — Refreshing one tenant cannot evict another tenant's catalog.</li>
+<li>Codex recommendation — Show cache namespace, age and impacted storefronts. Allow only targeted invalidation with an audit reason.</li>
+</ul>
+<h2 id="198-data-upload">198 · Data Upload</h2>
+<p>System / Data Uploads · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#import">Import</a></p>
+<p>File picker / mapping / dry run / error rows / commit summary. Retry by import key.</p>
+<ul>
+<li>Fields or columns — Template, version, file, row, target, error, result</li>
+<li>Starting tables — <a href="../data.html#command_log">command_log</a></li>
+<li>Route — <code>/admin/system/198</code> · read grant <code>system.198.read</code></li>
+<li>Acceptance check — Previewing order data never reserves inventory.</li>
+<li>Codex recommendation — Select a dataset, upload a versioned file, map columns and preview rejected rows. Route order files into the dedicated review queue.</li>
+</ul>
+<h2 id="199-courier-city-list">199 · Courier City List</h2>
+<p>System / Data Uploads · <strong>Page</strong> — Courier city search, Excel load and reset.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#import">Import</a></p>
+<p>File picker / mapping / dry run / error rows / commit summary. Retry by import key.</p>
+<ul>
+<li>Fields or columns — File, row, city, mapping, result, error</li>
+<li>Starting tables — <a href="../data.html#command_log">command_log</a>, <a href="../data.html#shipping_rate">shipping_rate</a></li>
+<li>Route — <code>/admin/system/199</code> · read grant <code>system.199.read</code></li>
+<li>Acceptance check — Stage and validate before committing rows.</li>
+</ul>
+<h2 id="200-daraz-api">200 · Daraz API</h2>
+<p>System / API Status · <strong>Page</strong> — Daraz activation status message.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Provider, connection state, last successful check, permissions, errors</li>
+<li>Starting tables — <a href="../data.html#integration">integration</a>, <a href="../data.html#mapping">mapping</a>, <a href="../data.html#outbox">outbox</a></li>
+<li>Route — <code>/admin/system/200</code> · read grant <code>system.200.read</code></li>
+<li>Acceptance check — Retry only failed mappings with stable external keys.</li>
+</ul>
+<h2 id="201-sales-api">201 · Sales API</h2>
+<p>System / API Status · <strong>Page</strong> — Invoice sync status, dates, search, export, Sync All, invoice number, reference, gross, discount and net.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Invoice, reference, gross, discount, net, sync status</li>
+<li>Starting tables — <a href="../data.html#integration">integration</a>, <a href="../data.html#mapping">mapping</a>, <a href="../data.html#outbox">outbox</a>, <a href="../data.html#invoice">invoice</a></li>
+<li>Route — <code>/admin/system/201</code> · read grant <code>system.201.read</code></li>
+<li>Acceptance check — Retry only failed mappings with stable external keys.</li>
+</ul>
+<h2 id="202-shopify-api">202 · Shopify API</h2>
+<p>System / API Status · <strong>Limited</strong> — Shopify destination opened without identifiable page-specific controls.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Provider, connection state, last successful check, permissions, errors</li>
+<li>Starting tables — <a href="../data.html#integration">integration</a>, <a href="../data.html#mapping">mapping</a>, <a href="../data.html#outbox">outbox</a></li>
+<li>Route — <code>/admin/system/202</code> · read grant <code>system.202.read</code></li>
+<li>Acceptance check — Retry only failed mappings with stable external keys.</li>
+</ul>
+<h2 id="203-meta-catalog">203 · Meta Catalog</h2>
+<p>System / API Status · <strong>Page</strong> — Meta activation status and activate option.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Provider, connection state, last successful check, permissions, errors</li>
+<li>Starting tables — <a href="../data.html#integration">integration</a>, <a href="../data.html#mapping">mapping</a>, <a href="../data.html#outbox">outbox</a></li>
+<li>Route — <code>/admin/system/203</code> · read grant <code>system.203.read</code></li>
+<li>Acceptance check — Retry only failed mappings with stable external keys.</li>
+</ul>
+<h2 id="204-meta-catalog-sync">204 · Meta Catalog Sync</h2>
+<p>System / API Status · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Provider, remote key, local SKU or invoice, last sync, error</li>
+<li>Starting tables — <a href="../data.html#integration">integration</a>, <a href="../data.html#mapping">mapping</a>, <a href="../data.html#outbox">outbox</a></li>
+<li>Route — <code>/admin/system/204</code> · read grant <code>system.204.read</code></li>
+<li>Acceptance check — A retry sends only unresolved records and never duplicates remote items.</li>
+<li>Codex recommendation — Compare local and remote catalog revisions. Show additions, price changes, removals and rejected items before publishing.</li>
+</ul>
+<h2 id="205-ubereats-api">205 · UberEATS API</h2>
+<p>System / API Status · <strong>Page</strong> — Uber Eats product mapping, search, sync status, local product and price, remote item, holiday hours, availability check, preview and menu publication.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Local product, remote item, price, availability, menu, sync status</li>
+<li>Starting tables — <a href="../data.html#integration">integration</a>, <a href="../data.html#mapping">mapping</a>, <a href="../data.html#sku">sku</a></li>
+<li>Route — <code>/admin/system/205</code> · read grant <code>system.205.read</code></li>
+<li>Acceptance check — Retry only failed mappings with stable external keys.</li>
+</ul>
+<h2 id="206-ubereats-payouts">206 · UberEATS Payouts</h2>
+<p>System / API Status · <strong>Page</strong> — Payout period, settled orders, latest report request, payout date, remote order, local bill, gross, commission, fees, refunds and paid amount.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#reconcile">Reconcile</a></p>
+<p>Expected and actual columns / difference / explanation / approval. Preserve a locked snapshot.</p>
+<ul>
+<li>Fields or columns — Period, remote order, local bill, gross, fees, refunds, net, gap</li>
+<li>Starting tables — <a href="../data.html#payout">payout</a>, <a href="../data.html#sales_order">sales_order</a></li>
+<li>Route — <code>/admin/system/206</code> · read grant <code>system.206.read</code></li>
+<li>Acceptance check — Flag unmatched and partially settled orders.</li>
+</ul>
+<h2 id="207-pickme-api">207 · PickMe API</h2>
+<p>System / API Status · <strong>Page</strong> — PickMe mapping, sync status, search, CSV export, image, reference, product code, local and remote names and prices, category.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — SKU, image, remote name, local price, remote price, status</li>
+<li>Starting tables — <a href="../data.html#mapping">mapping</a>, <a href="../data.html#sku">sku</a></li>
+<li>Route — <code>/admin/system/207</code> · read grant <code>system.207.read</code></li>
+<li>Acceptance check — Validate currency and required fields before export.</li>
+</ul>
+<h2 id="208-approval-center">208 · Approval Center</h2>
+<p>System · <strong>Page</strong> — Approvals searchable by ID, requester or request title. Details, type, priority, status and date.</p>
+<p><strong>Proposed design</strong> · Independent reviewer · <a href="../ui.html#queue">Queue</a></p>
+<p>Age and state filters / selectable rows / selected count / transition review. Show each rejected row.</p>
+<ul>
+<li>Fields or columns — Requester, target, priority, age, reviewer, decision</li>
+<li>Starting tables — <a href="../data.html#approval">approval</a>, <a href="../data.html#audit_event">audit_event</a></li>
+<li>Route — <code>/admin/system/208</code> · read grant <code>system.208.read</code></li>
+<li>Acceptance check — Prevent self-approval and invalidate changed requests.</li>
+</ul>
+<h2 id="209-sent-emails">209 · Sent Emails</h2>
+<p>System · <strong>Page</strong> — Sent email and SMS logs filter by date and recipient email or number, with reset.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Recipient mask, subject, template, sent time, delivery status</li>
+<li>Starting tables — <a href="../data.html#notification">notification</a></li>
+<li>Route — <code>/admin/system/209</code> · read grant <code>system.209.read</code></li>
+<li>Acceptance check — Keep message content private and delivery retries idempotent.</li>
+</ul>
+<h2 id="210-sent-sms">210 · Sent SMS</h2>
+<p>System · <strong>Page</strong> — Sent email and SMS logs filter by date and recipient email or number, with reset.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Phone mask, template, sent time, delivery status</li>
+<li>Starting tables — <a href="../data.html#notification">notification</a></li>
+<li>Route — <code>/admin/system/210</code> · read grant <code>system.210.read</code></li>
+<li>Acceptance check — Keep message content private and delivery retries idempotent.</li>
+</ul>
+<h2 id="211-scheduled-tasks">211 · Scheduled Tasks</h2>
+<p>System · <strong>Page</strong> — Scheduled date range and recipient, template, job type, booking number or customer name search. Filter and reset.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Schedule, recipient mask, booking reference, job type, template, status</li>
+<li>Starting tables — <a href="../data.html#notification">notification</a></li>
+<li>Route — <code>/admin/system/211</code> · read grant <code>system.211.read</code></li>
+<li>Acceptance check — Keep message content private and delivery retries idempotent.</li>
+</ul>
+<h2 id="212-template-builder">212 · Template Builder</h2>
+<p>System · <strong>Page</strong> — Built-in invoice, sales order, job note and quotation layouts. New layout, clone and default selection.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#studio">Studio</a></p>
+<p>Version list / editor / preview. Save a draft, compare to live, then publish an approved revision.</p>
+<ul>
+<li>Fields or columns — Document, layout, version, default, preview</li>
+<li>Starting tables — <a href="../data.html#content_revision">content_revision</a>, <a href="../data.html#preference">preference</a></li>
+<li>Route — <code>/admin/system/212</code> · read grant <code>system.212.read</code></li>
+<li>Acceptance check — Issued documents must retain their original layout.</li>
+</ul>
+<h2 id="213-general-settings">213 · General Settings</h2>
+<p>System · <strong>Page</strong> — Web, invoice, invoice print and outlet settings. Publishing availability and in-stock-first product ordering.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#settings">Settings</a></p>
+<p>Inherited values / scoped override / effective preview. Show a before-and-after diff and save explicitly.</p>
+<ul>
+<li>Fields or columns — Outlet, web, publishing, invoice, print, stock priority</li>
+<li>Starting tables — <a href="../data.html#site">site</a>, <a href="../data.html#preference">preference</a></li>
+<li>Route — <code>/admin/system/213</code> · read grant <code>system.213.read</code></li>
+<li>Acceptance check — Preview effective overrides before applying.</li>
+</ul>
+<h2 id="214-shortcut-keys">214 · Shortcut keys</h2>
+<p>System · <strong>Page</strong> — Shortcut editing, individual and global resets. Cash input, barcode/search focus, barcode reader, advanced search, invoice save, hold and held bills.</p>
+<p><strong>Proposed design</strong> · Tenant administrator · <a href="../ui.html#settings">Settings</a></p>
+<p>Inherited values / scoped override / effective preview. Show a before-and-after diff and save explicitly.</p>
+<ul>
+<li>Fields or columns — Context, action, shortcut, default, conflict</li>
+<li>Starting tables — <a href="../data.html#preference">preference</a></li>
+<li>Route — <code>/admin/system/214</code> · read grant <code>system.214.read</code></li>
+<li>Acceptance check — Detect duplicate combinations and preserve keyboard navigation.</li>
+</ul>
+<a href="../README.html">Guide</a>　<a href="../index.html">Page explorer</a></html>

@@ -1,0 +1,105 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex · delivery</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#182b42;margin:30px auto;padding:0 5%;max-width:1080px}a{color:#006665}h1,h2,h3{line-height:1.2;scroll-margin:20px}h2{margin-top:44px;color:#12436a}p,li{max-width:82ch}div,pre{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:10px;text-align:left;border:1px solid #d8e4ed;vertical-align:top}th,pre{background:#edf5fa}pre{padding:18px}code{overflow-wrap:anywhere}tr:nth-child(even){background:#f6fafb}@media print{div,pre{overflow:visible}pre{white-space:pre-wrap}tr{break-inside:avoid}}</style><a href="../README.html">Guide</a>　<a href="../index.html">Page explorer</a><h1 id="delivery">Delivery</h1>
+<p><a href="../README.html">Handbook</a> · <a href="../ui.html">UI patterns</a> · <a href="../data.html">Database</a></p>
+<p>All designs are proposals. Shared audit notes may cover adjacent pages. Only the evidence paragraph describes the reference.</p>
+<h2 id="055-new-courier">055 · New Courier</h2>
+<p>Delivery Management / Courier · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Dispatcher · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Code, name, address, phone, charge method, API mode</li>
+<li>Starting tables — <a href="../data.html#courier">courier</a>, <a href="../data.html#party">party</a></li>
+<li>Route — <code>/admin/delivery/055</code> · read grant <code>delivery.055.read</code></li>
+<li>Acceptance check — An unverified carrier cannot receive live shipments.</li>
+<li>Codex recommendation — Capture carrier service zones, pickup cutoffs, weight rounding, COD terms and a test-mode connection.</li>
+</ul>
+<h2 id="056-courier-list">056 · Courier List</h2>
+<p>Delivery Management / Courier · <strong>Page</strong> — Courier code, description, address, city, two contact numbers, creation metadata, status, API and delivery charge method. Search, export, edit and delete.</p>
+<p><strong>Proposed design</strong> · Dispatcher · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Courier, method, district, city, zone, base rate, extra kg</li>
+<li>Starting tables — <a href="../data.html#courier">courier</a>, <a href="../data.html#shipping_rate">shipping_rate</a></li>
+<li>Route — <code>/admin/delivery/056</code> · read grant <code>delivery.056.read</code></li>
+<li>Acceptance check — Resolve exactly one effective rate for an address.</li>
+</ul>
+<h2 id="057-shipping-method">057 · Shipping Method</h2>
+<p>Delivery Management / Courier · <strong>Page</strong> — Shipping group, method, description, creation and modification metadata, search, bulk delete, reset and edit.</p>
+<p><strong>Proposed design</strong> · Dispatcher · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Courier, method, district, city, zone, base rate, extra kg</li>
+<li>Starting tables — <a href="../data.html#courier">courier</a>, <a href="../data.html#shipping_rate">shipping_rate</a></li>
+<li>Route — <code>/admin/delivery/057</code> · read grant <code>delivery.057.read</code></li>
+<li>Acceptance check — Resolve exactly one effective rate for an address.</li>
+</ul>
+<h2 id="058-city-rates">058 · City Rates</h2>
+<p>Delivery Management / Courier · <strong>Page</strong> — Courier, country, district, city, method, first kilogram and additional kilogram rates, zone, creation metadata, selection, search, add, edit and delete.</p>
+<p><strong>Proposed design</strong> · Dispatcher · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Courier, method, district, city, zone, base rate, extra kg</li>
+<li>Starting tables — <a href="../data.html#courier">courier</a>, <a href="../data.html#shipping_rate">shipping_rate</a></li>
+<li>Route — <code>/admin/delivery/058</code> · read grant <code>delivery.058.read</code></li>
+<li>Acceptance check — Resolve exactly one effective rate for an address.</li>
+</ul>
+<h2 id="059-ready-to-pick">059 · Ready To Pick</h2>
+<p>Delivery / Order Fulfillment · <strong>Page</strong> — Picking queue has barcode selection, trolley attachment, comments, cancellation and Ready to Pack.</p>
+<p><strong>Proposed design</strong> · Dispatcher · <a href="../ui.html#queue">Queue</a></p>
+<p>Age and state filters / selectable rows / selected count / transition review. Show each rejected row.</p>
+<ul>
+<li>Fields or columns — Order, age, barcode, courier, tracking, pieces, state</li>
+<li>Starting tables — <a href="../data.html#shipment">shipment</a>, <a href="../data.html#shipment_line">shipment_line</a>, <a href="../data.html#shipment_event">shipment_event</a></li>
+<li>Route — <code>/admin/delivery/059</code> · read grant <code>delivery.059.read</code></li>
+<li>Acceptance check — Validate the prior state and record actor and timestamp. Match each pick to a reserved SKU.</li>
+</ul>
+<h2 id="060-ready-to-pack">060 · Ready To Pack</h2>
+<p>Delivery / Order Fulfillment · <strong>Page</strong> — Packing queue has invoice scan and verification, comments, cancellation and Packed.</p>
+<p><strong>Proposed design</strong> · Dispatcher · <a href="../ui.html#queue">Queue</a></p>
+<p>Age and state filters / selectable rows / selected count / transition review. Show each rejected row.</p>
+<ul>
+<li>Fields or columns — Order, age, barcode, courier, tracking, pieces, state</li>
+<li>Starting tables — <a href="../data.html#shipment">shipment</a>, <a href="../data.html#shipment_line">shipment_line</a>, <a href="../data.html#shipment_event">shipment_event</a></li>
+<li>Route — <code>/admin/delivery/060</code> · read grant <code>delivery.060.read</code></li>
+<li>Acceptance check — Validate the prior state and record actor and timestamp. Verify every invoice line before sealing.</li>
+</ul>
+<h2 id="061-ready-to-dispatch">061 · Ready To Dispatch</h2>
+<p>Delivery / Order Fulfillment · <strong>Page</strong> — Dispatch queue has barcode selection, WB Attach, comments, cancellation and Dispatched.</p>
+<p><strong>Proposed design</strong> · Dispatcher · <a href="../ui.html#queue">Queue</a></p>
+<p>Age and state filters / selectable rows / selected count / transition review. Show each rejected row.</p>
+<ul>
+<li>Fields or columns — Order, age, barcode, courier, tracking, pieces, state</li>
+<li>Starting tables — <a href="../data.html#shipment">shipment</a>, <a href="../data.html#shipment_line">shipment_line</a>, <a href="../data.html#shipment_event">shipment_event</a></li>
+<li>Route — <code>/admin/delivery/061</code> · read grant <code>delivery.061.read</code></li>
+<li>Acceptance check — Validate the prior state and record actor and timestamp. Require a unique waybill for each parcel.</li>
+</ul>
+<h2 id="062-dispatched">062 · Dispatched</h2>
+<p>Delivery / Order Fulfillment · <strong>Page</strong> — Dispatched orders show barcode selection, comments, Returned and Delivered.</p>
+<p><strong>Proposed design</strong> · Dispatcher · <a href="../ui.html#queue">Queue</a></p>
+<p>Age and state filters / selectable rows / selected count / transition review. Show each rejected row.</p>
+<ul>
+<li>Fields or columns — Order, age, barcode, courier, tracking, pieces, state</li>
+<li>Starting tables — <a href="../data.html#shipment">shipment</a>, <a href="../data.html#shipment_line">shipment_line</a>, <a href="../data.html#shipment_event">shipment_event</a></li>
+<li>Route — <code>/admin/delivery/062</code> · read grant <code>delivery.062.read</code></li>
+<li>Acceptance check — Validate the prior state and record actor and timestamp. Confirm handover before delivery.</li>
+</ul>
+<h2 id="063-delivered">063 · Delivered</h2>
+<p>Delivery / Order Fulfillment · <strong>Page</strong> — Both have search, print, barcode selection and comments. Delivered shows cancellation. Returned shows Move To Packed Orders. All six queues expose Select All.</p>
+<p><strong>Proposed design</strong> · Dispatcher · <a href="../ui.html#queue">Queue</a></p>
+<p>Age and state filters / selectable rows / selected count / transition review. Show each rejected row.</p>
+<ul>
+<li>Fields or columns — Order, age, barcode, courier, tracking, pieces, state</li>
+<li>Starting tables — <a href="../data.html#shipment">shipment</a>, <a href="../data.html#shipment_line">shipment_line</a>, <a href="../data.html#shipment_event">shipment_event</a></li>
+<li>Route — <code>/admin/delivery/063</code> · read grant <code>delivery.063.read</code></li>
+<li>Acceptance check — Validate the prior state and record actor and timestamp. Do not restock on a status edit.</li>
+</ul>
+<h2 id="064-returned">064 · Returned</h2>
+<p>Delivery / Order Fulfillment · <strong>Page</strong> — Both have search, print, barcode selection and comments. Delivered shows cancellation. Returned shows Move To Packed Orders. All six queues expose Select All.</p>
+<p><strong>Proposed design</strong> · Dispatcher · <a href="../ui.html#queue">Queue</a></p>
+<p>Age and state filters / selectable rows / selected count / transition review. Show each rejected row.</p>
+<ul>
+<li>Fields or columns — Order, age, barcode, courier, tracking, pieces, state</li>
+<li>Starting tables — <a href="../data.html#shipment">shipment</a>, <a href="../data.html#shipment_line">shipment_line</a>, <a href="../data.html#shipment_event">shipment_event</a></li>
+<li>Route — <code>/admin/delivery/064</code> · read grant <code>delivery.064.read</code></li>
+<li>Acceptance check — Validate the prior state and record actor and timestamp. Inspect condition before restock or repack.</li>
+</ul>
+<a href="../README.html">Guide</a>　<a href="../index.html">Page explorer</a></html>

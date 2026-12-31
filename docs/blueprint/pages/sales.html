@@ -1,0 +1,139 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex · sales</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#182b42;margin:30px auto;padding:0 5%;max-width:1080px}a{color:#006665}h1,h2,h3{line-height:1.2;scroll-margin:20px}h2{margin-top:44px;color:#12436a}p,li{max-width:82ch}div,pre{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:10px;text-align:left;border:1px solid #d8e4ed;vertical-align:top}th,pre{background:#edf5fa}pre{padding:18px}code{overflow-wrap:anywhere}tr:nth-child(even){background:#f6fafb}@media print{div,pre{overflow:visible}pre{white-space:pre-wrap}tr{break-inside:avoid}}</style><a href="../README.html">Guide</a>　<a href="../index.html">Page explorer</a><h1 id="sales">Sales</h1>
+<p><a href="../README.html">Handbook</a> · <a href="../ui.html">UI patterns</a> · <a href="../data.html">Database</a></p>
+<p>All designs are proposals. Shared audit notes may cover adjacent pages. Only the evidence paragraph describes the reference.</p>
+<h2 id="065-invoice">065 · Invoice</h2>
+<p>Sales Management · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Cashier · <a href="../ui.html#checkout">Checkout</a></p>
+<p>Scan and search / cart lines / sticky total / tender panel. Recover unknown payment status before retry.</p>
+<ul>
+<li>Fields or columns — Barcode, description, quantity, unit price, discounts, tax, amount due, tender, change</li>
+<li>Starting tables — <a href="../data.html#sales_order">sales_order</a>, <a href="../data.html#order_line">order_line</a>, <a href="../data.html#invoice">invoice</a>, <a href="../data.html#payment">payment</a>, <a href="../data.html#cash_shift">cash_shift</a></li>
+<li>Route — <code>/admin/sales/065</code> · read grant <code>sales.065.read</code></li>
+<li>Acceptance check — A pending payment prevents a second charge and duplicate invoice.</li>
+<li>Codex recommendation — Provide held carts, customer lookup, scan-to-add, split tender and an uncertain-payment recovery panel.</li>
+</ul>
+<h2 id="066-day-end">066 · Day End</h2>
+<p>Sales Management · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Shift supervisor · <a href="../ui.html#reconcile">Reconcile</a></p>
+<p>Expected and actual columns / difference / explanation / approval. Preserve a locked snapshot.</p>
+<ul>
+<li>Fields or columns — Outlet, shift, tender, expected, actual, variance, note</li>
+<li>Starting tables — <a href="../data.html#cash_shift">cash_shift</a>, <a href="../data.html#cash_event">cash_event</a>, <a href="../data.html#payment">payment</a></li>
+<li>Route — <code>/admin/sales/066</code> · read grant <code>sales.066.read</code></li>
+<li>Acceptance check — Unresolved payment attempts block final close.</li>
+<li>Codex recommendation — List open tills, pending tenders, counted totals, exceptions and reviewer. Capture a signed close snapshot.</li>
+</ul>
+<h2 id="067-daily-reconciliation">067 · Daily Reconciliation</h2>
+<p>Sales Management · <strong>Page</strong> — Daily reconciliation compares system, actual and variance with notes, sales, payment, delivery, return and totals. Run Report, Print and Save Day End are separate actions.</p>
+<p><strong>Proposed design</strong> · Shift supervisor · <a href="../ui.html#reconcile">Reconcile</a></p>
+<p>Expected and actual columns / difference / explanation / approval. Preserve a locked snapshot.</p>
+<ul>
+<li>Fields or columns — Outlet, shift, tender, expected, actual, variance, note</li>
+<li>Starting tables — <a href="../data.html#cash_shift">cash_shift</a>, <a href="../data.html#cash_event">cash_event</a>, <a href="../data.html#payment">payment</a></li>
+<li>Route — <code>/admin/sales/067</code> · read grant <code>sales.067.read</code></li>
+<li>Acceptance check — Require a reason for variance and lock closed shifts.</li>
+</ul>
+<h2 id="068-day-end-variance">068 · Day-End Variance</h2>
+<p>Sales Management · <strong>Page</strong> — Date range, run report, payment type, receipts, system, actual and variance.</p>
+<p><strong>Proposed design</strong> · Shift supervisor · <a href="../ui.html#reconcile">Reconcile</a></p>
+<p>Expected and actual columns / difference / explanation / approval. Preserve a locked snapshot.</p>
+<ul>
+<li>Fields or columns — Outlet, shift, tender, expected, actual, variance, note</li>
+<li>Starting tables — <a href="../data.html#cash_shift">cash_shift</a>, <a href="../data.html#cash_event">cash_event</a>, <a href="../data.html#payment">payment</a></li>
+<li>Route — <code>/admin/sales/068</code> · read grant <code>sales.068.read</code></li>
+<li>Acceptance check — Require a reason for variance and lock closed shifts.</li>
+</ul>
+<h2 id="069-online-orders">069 · Online Orders</h2>
+<p>Sales Management · <strong>Page</strong> — Online and sales order views show cancellation switches, date range, search and export.</p>
+<p><strong>Proposed design</strong> · Cashier · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Channel, order, customer, date, amount, payment, shipment, reason</li>
+<li>Starting tables — <a href="../data.html#sales_order">sales_order</a>, <a href="../data.html#order_line">order_line</a>, <a href="../data.html#shipment">shipment</a></li>
+<li>Route — <code>/admin/sales/069</code> · read grant <code>sales.069.read</code></li>
+<li>Acceptance check — Keep cancellation history and release only unfulfilled reservations.</li>
+</ul>
+<h2 id="070-sales-orders">070 · Sales Orders</h2>
+<p>Sales Management · <strong>Page</strong> — Online and sales order views show cancellation switches, date range, search and export.</p>
+<p><strong>Proposed design</strong> · Cashier · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Channel, order, customer, date, amount, payment, shipment, reason</li>
+<li>Starting tables — <a href="../data.html#sales_order">sales_order</a>, <a href="../data.html#order_line">order_line</a>, <a href="../data.html#shipment">shipment</a></li>
+<li>Route — <code>/admin/sales/070</code> · read grant <code>sales.070.read</code></li>
+<li>Acceptance check — Keep cancellation history and release only unfulfilled reservations.</li>
+</ul>
+<h2 id="071-cancellations">071 · Cancellations</h2>
+<p>Sales Management · <strong>Page</strong> — Cancellation code, reason and submit. No cancellation was requested.</p>
+<p><strong>Proposed design</strong> · Cashier · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Reason code, description, active, effective date</li>
+<li>Starting tables — <a href="../data.html#preference">preference</a>, <a href="../data.html#audit_event">audit_event</a></li>
+<li>Route — <code>/admin/sales/071</code> · read grant <code>sales.071.read</code></li>
+<li>Acceptance check — Retire used reasons without rewriting order history.</li>
+</ul>
+<h2 id="072-order-summary">072 · Order Summary</h2>
+<p>Sales Management · <strong>Page</strong> — Product, dates, bill and customer filters. Channel, items, invoice, courier, tracking, note, payment type, invoice and exchange dates, creator, discounts, exchanges and delivery amounts. Export and print.</p>
+<p><strong>Proposed design</strong> · Cashier · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Channel, order, customer, date, amount, payment, shipment, reason</li>
+<li>Starting tables — <a href="../data.html#sales_order">sales_order</a>, <a href="../data.html#order_line">order_line</a>, <a href="../data.html#shipment">shipment</a></li>
+<li>Route — <code>/admin/sales/072</code> · read grant <code>sales.072.read</code></li>
+<li>Acceptance check — Keep cancellation history and release only unfulfilled reservations.</li>
+</ul>
+<h2 id="073-cash-float">073 · Cash Float</h2>
+<p>Sales / Cashier · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Cashier · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Shift, event type, amount, reason, operator, reference</li>
+<li>Starting tables — <a href="../data.html#cash_shift">cash_shift</a>, <a href="../data.html#cash_event">cash_event</a></li>
+<li>Route — <code>/admin/sales/073</code> · read grant <code>sales.073.read</code></li>
+<li>Acceptance check — A second opening on the same active till is rejected.</li>
+<li>Codex recommendation — Count opening denominations and compare with prior handover. Record who accepted the float.</li>
+</ul>
+<h2 id="074-cash-in">074 · Cash In</h2>
+<p>Sales / Cashier · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Cashier · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Shift, event type, amount, reason, operator, reference</li>
+<li>Starting tables — <a href="../data.html#cash_shift">cash_shift</a>, <a href="../data.html#cash_event">cash_event</a></li>
+<li>Route — <code>/admin/sales/074</code> · read grant <code>sales.074.read</code></li>
+<li>Acceptance check — Cash in increases drawer balance without increasing revenue.</li>
+<li>Codex recommendation — Record reason, cash source, amount, shift and receipt reference. Distinguish transfers from sales.</li>
+</ul>
+<h2 id="075-cash-withdraw">075 · Cash Withdraw</h2>
+<p>Sales / Cashier · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Cashier · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Shift, event type, amount, reason, operator, reference</li>
+<li>Starting tables — <a href="../data.html#cash_shift">cash_shift</a>, <a href="../data.html#cash_event">cash_event</a></li>
+<li>Route — <code>/admin/sales/075</code> · read grant <code>sales.075.read</code></li>
+<li>Acceptance check — An above-limit withdrawal stays pending until separate approval.</li>
+<li>Codex recommendation — Capture withdrawal reason, recipient, destination safe and supervisor threshold. Show cash remaining.</li>
+</ul>
+<h2 id="076-cashier-balance">076 · Cashier Balance</h2>
+<p>Sales / Cashier · <strong>Page</strong> — Balance and shift views have date bounds, search, export and print. Shift adds reference, user, cancellation, delivery charge and sales by store, web, Facebook, Instagram, WhatsApp, Viber, email and phone.</p>
+<p><strong>Proposed design</strong> · Shift supervisor · <a href="../ui.html#reconcile">Reconcile</a></p>
+<p>Expected and actual columns / difference / explanation / approval. Preserve a locked snapshot.</p>
+<ul>
+<li>Fields or columns — Cashier, opened, closed, float, inflows, withdrawals, balance</li>
+<li>Starting tables — <a href="../data.html#cash_shift">cash_shift</a>, <a href="../data.html#cash_event">cash_event</a></li>
+<li>Route — <code>/admin/sales/076</code> · read grant <code>sales.076.read</code></li>
+<li>Acceptance check — Tie each movement to one shift.</li>
+</ul>
+<h2 id="077-cashier-shift">077 · Cashier Shift</h2>
+<p>Sales / Cashier · <strong>Page</strong> — Balance and shift views have date bounds, search, export and print. Shift adds reference, user, cancellation, delivery charge and sales by store, web, Facebook, Instagram, WhatsApp, Viber, email and phone.</p>
+<p><strong>Proposed design</strong> · Shift supervisor · <a href="../ui.html#reconcile">Reconcile</a></p>
+<p>Expected and actual columns / difference / explanation / approval. Preserve a locked snapshot.</p>
+<ul>
+<li>Fields or columns — Cashier, opened, closed, float, inflows, withdrawals, balance</li>
+<li>Starting tables — <a href="../data.html#cash_shift">cash_shift</a>, <a href="../data.html#cash_event">cash_event</a></li>
+<li>Route — <code>/admin/sales/077</code> · read grant <code>sales.077.read</code></li>
+<li>Acceptance check — Tie each movement to one shift.</li>
+</ul>
+<a href="../README.html">Guide</a>　<a href="../index.html">Page explorer</a></html>

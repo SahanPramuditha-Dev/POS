@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex · employees</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#182b42;margin:30px auto;padding:0 5%;max-width:1080px}a{color:#006665}h1,h2,h3{line-height:1.2;scroll-margin:20px}h2{margin-top:44px;color:#12436a}p,li{max-width:82ch}div,pre{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:10px;text-align:left;border:1px solid #d8e4ed;vertical-align:top}th,pre{background:#edf5fa}pre{padding:18px}code{overflow-wrap:anywhere}tr:nth-child(even){background:#f6fafb}@media print{div,pre{overflow:visible}pre{white-space:pre-wrap}tr{break-inside:avoid}}</style><a href="../README.html">Guide</a>　<a href="../index.html">Page explorer</a><h1 id="employees">Employees</h1>
+<p><a href="../README.html">Handbook</a> · <a href="../ui.html">UI patterns</a> · <a href="../data.html">Database</a></p>
+<p>All designs are proposals. Shared audit notes may cover adjacent pages. Only the evidence paragraph describes the reference.</p>
+<h2 id="156-new-employee">156 · New Employee</h2>
+<p>Employee Management · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Roster manager · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Code, name, designation, outlet, status</li>
+<li>Starting tables — <a href="../data.html#staff">staff</a>, <a href="../data.html#party">party</a></li>
+<li>Route — <code>/admin/employees/156</code> · read grant <code>employees.156.read</code></li>
+<li>Acceptance check — Creating staff records grants no login permissions.</li>
+<li>Codex recommendation — Capture employee code, title, outlet assignment and employment dates. Offer account invitation separately.</li>
+</ul>
+<h2 id="157-active-employees">157 · Active Employees</h2>
+<p>Employee / Employee List · <strong>Page</strong> — Active and archived staff show search, export, code, type, designation, name, address, city, primary and secondary contacts, status, edit and delete.</p>
+<p><strong>Proposed design</strong> · Roster manager · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Code, name, designation, outlet, status</li>
+<li>Starting tables — <a href="../data.html#staff">staff</a>, <a href="../data.html#party">party</a></li>
+<li>Route — <code>/admin/employees/157</code> · read grant <code>employees.157.read</code></li>
+<li>Acceptance check — Deactivation must revoke outlet access separately.</li>
+</ul>
+<h2 id="158-archive-employees">158 · Archive Employees</h2>
+<p>Employee / Employee List · <strong>Page</strong> — Active and archived staff show search, export, code, type, designation, name, address, city, primary and secondary contacts, status, edit and delete.</p>
+<p><strong>Proposed design</strong> · Roster manager · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Code, name, designation, outlet, status</li>
+<li>Starting tables — <a href="../data.html#staff">staff</a>, <a href="../data.html#party">party</a></li>
+<li>Route — <code>/admin/employees/158</code> · read grant <code>employees.158.read</code></li>
+<li>Acceptance check — Deactivation must revoke outlet access separately.</li>
+</ul>
+<h2 id="159-designation-list">159 · Designation List</h2>
+<p>Employee · <strong>Page</strong> — Designation search and creation.</p>
+<p><strong>Proposed design</strong> · Roster manager · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Designation, assigned staff count, active, modified</li>
+<li>Starting tables — <a href="../data.html#staff">staff</a></li>
+<li>Route — <code>/admin/employees/159</code> · read grant <code>employees.159.read</code></li>
+<li>Acceptance check — Reassign active staff before retiring a designation.</li>
+</ul>
+<h2 id="160-new-roster">160 · New Roster</h2>
+<p>Employee / Roster Manager · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Roster manager · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Employee, outlet, date, start, end, conflicts</li>
+<li>Starting tables — <a href="../data.html#roster">roster</a>, <a href="../data.html#staff">staff</a></li>
+<li>Route — <code>/admin/employees/160</code> · read grant <code>employees.160.read</code></li>
+<li>Acceptance check — An overnight assignment conflicts with overlapping next-day shifts.</li>
+<li>Codex recommendation — Build weekly shifts with availability, overlap warnings and coverage totals. Show changed assignments before publishing.</li>
+</ul>
+<h2 id="161-roster-month">161 · Roster Month</h2>
+<p>Employee / Roster Manager · <strong>Page</strong> — Roster month has date selection, Sunday through Saturday columns and month save.</p>
+<p><strong>Proposed design</strong> · Roster manager · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Employee, outlet, date, start, end, conflicts</li>
+<li>Starting tables — <a href="../data.html#roster">roster</a>, <a href="../data.html#staff">staff</a></li>
+<li>Route — <code>/admin/employees/161</code> · read grant <code>employees.161.read</code></li>
+<li>Acceptance check — Detect overnight overlaps in outlet time.</li>
+</ul>
+<a href="../README.html">Guide</a>　<a href="../index.html">Page explorer</a></html>

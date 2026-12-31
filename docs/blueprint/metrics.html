@@ -1,0 +1,151 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex · metrics</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#182b42;margin:30px auto;padding:0 5%;max-width:1080px}a{color:#006665}h1,h2,h3{line-height:1.2;scroll-margin:20px}h2{margin-top:44px;color:#12436a}p,li{max-width:82ch}div,pre{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:10px;text-align:left;border:1px solid #d8e4ed;vertical-align:top}th,pre{background:#edf5fa}pre{padding:18px}code{overflow-wrap:anywhere}tr:nth-child(even){background:#f6fafb}@media print{div,pre{overflow:visible}pre{white-space:pre-wrap}tr{break-inside:avoid}}</style><a href="README.html">Guide</a>　<a href="index.html">Page explorer</a><h1 id="reports-and-metric-definitions">Reports and metric definitions</h1>
+<p>Proposed calculations for the <a href="pages/reporting.html">72 report pages</a>. Confirm definitions with finance and operations before adopting them. The audit verifies labels, not formulas.</p>
+<h2 id="reporting-grain">Reporting grain</h2>
+<div><table>
+<thead>
+<tr>
+<th>IDs</th>
+<th>Base row</th>
+<th>Critical join or exclusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>000–001</td>
+<td>Outlet and local business period</td>
+<td>Keep accounting posting date separate from order creation date.</td>
+</tr>
+<tr>
+<td>078–094</td>
+<td>Issued invoice line unless tender or shipment is selected</td>
+<td>Use payment rows for payment totals and shipment lines for dispatch. Snapshot cost and category at sale.</td>
+</tr>
+<tr>
+<td>095–098</td>
+<td>One quotation, sales order, job or service bill</td>
+<td>Keep document families separate. A quotation is never recognized revenue.</td>
+</tr>
+<tr>
+<td>099–108</td>
+<td>Movement, count or price-change line</td>
+<td>Group by SKU, lot and location before summary. Use an as-of cutoff.</td>
+</tr>
+<tr>
+<td>109–114</td>
+<td>PO line and allocated receipt batch</td>
+<td>Preaggregate receipts before joining order quantity. Free issues affect units and average cost.</td>
+</tr>
+<tr>
+<td>115–119</td>
+<td>Shift or shipped order line</td>
+<td>Allocate charges once. Deduplicate carrier events by external ID.</td>
+</tr>
+<tr>
+<td>120–135</td>
+<td>Settlement allocation or ledger posting</td>
+<td>Filter by posting date. Keep unallocated amounts as separate rows.</td>
+</tr>
+<tr>
+<td>136–145</td>
+<td>Accepted return line or cancellation event</td>
+<td>Exclude declined requests. Reverse voided entries once.</td>
+</tr>
+<tr>
+<td>146–149</td>
+<td>Approved logical dataset</td>
+<td>Apply grants at query time, including for saved dashboards.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="measures">Measures</h2>
+<div><table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Proposed calculation</th>
+<th>Boundary case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gross merchandise sales</td>
+<td>Sum quantity × price before discounts, excluding tax and delivery</td>
+<td>Exclude cancelled and draft invoices</td>
+</tr>
+<tr>
+<td>Net merchandise sales</td>
+<td>Gross − allocated discounts − accepted merchandise credits</td>
+<td>Recognize returns on credit date. Do not subtract refunded tender again.</td>
+</tr>
+<tr>
+<td>Gross profit</td>
+<td>Net merchandise sales − net recognized cost of goods sold</td>
+<td>Flag missing costs. Reverse cost only according to disposition.</td>
+</tr>
+<tr>
+<td>Net income</td>
+<td>Posted revenue less posted contra revenue, costs and expenses</td>
+<td>Use account classification and posting period</td>
+</tr>
+<tr>
+<td>Average order value</td>
+<td>Net merchandise sales / distinct invoiced orders in the defined cohort</td>
+<td>Use the same sale cohort for credits and denominator. Display unavailable when denominator is zero.</td>
+</tr>
+<tr>
+<td>Channel share</td>
+<td>Channel net / total net for the same filters</td>
+<td>Flag nonpositive total and show raw values</td>
+</tr>
+<tr>
+<td>Available units</td>
+<td>Sellable units − active holds − safety stock</td>
+<td>Keep physical, reserved, staging and transit distinct</td>
+</tr>
+<tr>
+<td>Sell-through</td>
+<td>Net sold units attributable to receipt / accepted receipt units</td>
+<td>Transfers are not sales. Without attribution show only stock movement.</td>
+</tr>
+<tr>
+<td>Overdue orders</td>
+<td>Open queue entries where observation time − last state entry exceeds configured SLA</td>
+<td>Show age per stage. Exclude cancelled orders.</td>
+</tr>
+<tr>
+<td>Sales order conversion</td>
+<td>Distinct invoiced orders / created orders in a creation cohort</td>
+<td>Track finalized count separately</td>
+</tr>
+<tr>
+<td>Web conversion</td>
+<td>Eligible sessions with a completed purchase / eligible sessions</td>
+<td>Define consent, bot exclusions and attribution window. Page views are a separate count.</td>
+</tr>
+<tr>
+<td>Checkout abandonment</td>
+<td>Sessions starting checkout without purchase / checkout starts by distinct session</td>
+<td>Allow a completion window before finalizing</td>
+</tr>
+<tr>
+<td>Aging</td>
+<td>Maximum of zero and as-of date less due date</td>
+<td>Proposed buckets current, 1–30, 31–60, 61–90, 91+ days</td>
+</tr>
+<tr>
+<td>Payout gap</td>
+<td>Paid out − (gross − fees − commission − refunds ± adjustments)</td>
+<td>Show unmatched references separately</td>
+</tr>
+<tr>
+<td>Cash variance</td>
+<td>Counted cash − expected cash</td>
+<td>Do not offset a cash shortage with a card surplus</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="worked-reconciliation">Worked reconciliation</h3>
+<p>One order has two lines at 60 and 40, a 10 order-level discount and two payments of 50 and 40. Allocate 6 and 4 to the lines. Gross is 100, net is 90, collected is 90, invoice count is one. Joining both payment rows to both sale lines before aggregation doubles revenue. A later full return of the second line issues a 36 credit. Lifetime order net becomes 54. A 36 cash refund clears the credit without reducing sales again.</p>
+<h3 id="report-delivery-contract">Report delivery contract</h3>
+<p>Persist scope, currency, filters, data cutoff, row count, requester and metric version for each run. Use distinct permissions for margin, customer contact, financial detail and export. Suppress unsupported measures instead of substituting zero. Reconcile totals against the same time window using synthetic partial receipts, returns, split tenders and multi-parcel orders.</p>
+<a href="README.html">Guide</a>　<a href="index.html">Page explorer</a></html>

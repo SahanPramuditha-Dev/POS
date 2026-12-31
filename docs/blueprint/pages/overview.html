@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex · overview</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#182b42;margin:30px auto;padding:0 5%;max-width:1080px}a{color:#006665}h1,h2,h3{line-height:1.2;scroll-margin:20px}h2{margin-top:44px;color:#12436a}p,li{max-width:82ch}div,pre{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:10px;text-align:left;border:1px solid #d8e4ed;vertical-align:top}th,pre{background:#edf5fa}pre{padding:18px}code{overflow-wrap:anywhere}tr:nth-child(even){background:#f6fafb}@media print{div,pre{overflow:visible}pre{white-space:pre-wrap}tr{break-inside:avoid}}</style><a href="../README.html">Guide</a>　<a href="../index.html">Page explorer</a><h1 id="overview">Overview</h1>
+<p><a href="../README.html">Handbook</a> · <a href="../ui.html">UI patterns</a> · <a href="../data.html">Database</a></p>
+<p>All designs are proposals. Shared audit notes may cover adjacent pages. Only the evidence paragraph describes the reference.</p>
+<h2 id="000-sales-overview">000 · Sales Overview</h2>
+<p>Dashboard · <strong>Page</strong> — Outlet, POS and web channel selection, time period. Daily sales, exchange redemptions and returns, refunds, delivery charges and discounts. Average order value, stock quantity and value, orders, SKUs and product counts. Period comparisons for net sales and gross profit. Top products and selling categories by revenue, top stock categories by units and value. Channel breakdown by invoice count, net sales and share. Fulfillment pipeline shows new orders, ready to pack, packed, dispatched and delivered. Delays over 72 hours are flagged at intermediate stages. Returned and cancelled counts and rates appear separately. Employee sales, orders, cancellations and conversion from created through finalized to invoiced sales orders. E-commerce funnel tracks page views, purchases, conversion, cart rate, daily trend and checkout drop-off. Shared header shows branch context, Approval Center and GC Sense. Assistant prompts cover invoices, returns, product visibility, stock counts and product creation.</p>
+<p><strong>Proposed design</strong> · Owner · <a href="../ui.html#board">Board</a></p>
+<p>Scope bar / KPI strip / trend comparison / exceptions. Inspect an exception with the same filters.</p>
+<ul>
+<li>Fields or columns — Channel, outlet, dates, net sales, orders, AOV, stock, delay</li>
+<li>Starting tables — <a href="../data.html#invoice">invoice</a>, <a href="../data.html#order_line">order_line</a>, <a href="../data.html#shipment_event">shipment_event</a>, <a href="../data.html#stock_event">stock_event</a></li>
+<li>Route — <code>/admin/overview/000</code> · read grant <code>overview.000.read</code></li>
+<li>Acceptance check — Count each invoice once even with split tenders.</li>
+</ul>
+<h2 id="001-p-amp-l-overview">001 · P&amp;L Overview</h2>
+<p>Dashboard · <strong>Page</strong> — Outlet, sales channel, reporting period, date range calendar and preset period were visible. Financial calculations were not verified.</p>
+<p><strong>Proposed design</strong> · Owner · <a href="../ui.html#board">Board</a></p>
+<p>Scope bar / KPI strip / trend comparison / exceptions. Inspect an exception with the same filters.</p>
+<ul>
+<li>Fields or columns — Revenue, cost of goods sold, gross profit, operating expense, net income</li>
+<li>Starting tables — <a href="../data.html#journal">journal</a>, <a href="../data.html#posting">posting</a>, <a href="../data.html#ledger_account">ledger_account</a></li>
+<li>Route — <code>/admin/overview/001</code> · read grant <code>overview.001.read</code></li>
+<li>Acceptance check — Exclude drafts and show source freshness.</li>
+</ul>
+<a href="../README.html">Guide</a>　<a href="../index.html">Page explorer</a></html>

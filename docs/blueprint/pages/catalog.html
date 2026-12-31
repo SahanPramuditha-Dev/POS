@@ -1,0 +1,136 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex · catalog</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#182b42;margin:30px auto;padding:0 5%;max-width:1080px}a{color:#006665}h1,h2,h3{line-height:1.2;scroll-margin:20px}h2{margin-top:44px;color:#12436a}p,li{max-width:82ch}div,pre{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:10px;text-align:left;border:1px solid #d8e4ed;vertical-align:top}th,pre{background:#edf5fa}pre{padding:18px}code{overflow-wrap:anywhere}tr:nth-child(even){background:#f6fafb}@media print{div,pre{overflow:visible}pre{white-space:pre-wrap}tr{break-inside:avoid}}</style><a href="../README.html">Guide</a>　<a href="../index.html">Page explorer</a><h1 id="catalog">Catalog</h1>
+<p><a href="../README.html">Handbook</a> · <a href="../ui.html">UI patterns</a> · <a href="../data.html">Database</a></p>
+<p>All designs are proposals. Shared audit notes may cover adjacent pages. Only the evidence paragraph describes the reference.</p>
+<h2 id="014-create-product-catalog">014 · Create Product Catalog</h2>
+<p>Product Management · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Merchandiser · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Product code, title, brand, category, variants, barcode</li>
+<li>Starting tables — <a href="../data.html#product">product</a>, <a href="../data.html#sku">sku</a></li>
+<li>Route — <code>/admin/catalog/014</code> · read grant <code>catalog.014.read</code></li>
+<li>Acceptance check — Reject an option matrix that creates duplicate SKUs.</li>
+<li>Codex recommendation — Build a reusable category template with required attributes, measurement units, example values and a variant count preview.</li>
+</ul>
+<h2 id="015-new-product">015 · New Product</h2>
+<p>Product Management · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Merchandiser · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Product code, title, brand, category, variants, barcode</li>
+<li>Starting tables — <a href="../data.html#product">product</a>, <a href="../data.html#sku">sku</a></li>
+<li>Route — <code>/admin/catalog/015</code> · read grant <code>catalog.015.read</code></li>
+<li>Acceptance check — A draft with a missing price cannot appear in search.</li>
+<li>Codex recommendation — Start with a simple item, matrix item or serialized item. Suggest copy from photos but require review of title, price and every variant.</li>
+</ul>
+<h2 id="016-gift-voucher">016 · Gift Voucher</h2>
+<p>Product Management · <strong>Page</strong> — Outlet, search, date range, expiration, coupon generation, voucher creation, export, type, SKU, name, value and inventory.</p>
+<p><strong>Proposed design</strong> · Merchandiser · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Outlet, token suffix, value, balance, expiration</li>
+<li>Starting tables — <a href="../data.html#voucher">voucher</a></li>
+<li>Route — <code>/admin/catalog/016</code> · read grant <code>catalog.016.read</code></li>
+<li>Acceptance check — Prevent simultaneous redemption beyond balance.</li>
+</ul>
+<h2 id="017-active-products">017 · Active Products</h2>
+<p>Product / Product List · <strong>Page</strong> — Active product search and new product entry point. Archive export and missing product state.</p>
+<p><strong>Proposed design</strong> · Merchandiser · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Code, title, category, variants, stock, status</li>
+<li>Starting tables — <a href="../data.html#product">product</a>, <a href="../data.html#sku">sku</a></li>
+<li>Route — <code>/admin/catalog/017</code> · read grant <code>catalog.017.read</code></li>
+<li>Acceptance check — Archived items stay on historical invoices.</li>
+</ul>
+<h2 id="018-archive-products">018 · Archive Products</h2>
+<p>Product / Product List · <strong>Page</strong> — Active product search and new product entry point. Archive export and missing product state.</p>
+<p><strong>Proposed design</strong> · Merchandiser · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Code, title, category, variants, stock, status</li>
+<li>Starting tables — <a href="../data.html#product">product</a>, <a href="../data.html#sku">sku</a></li>
+<li>Route — <code>/admin/catalog/018</code> · read grant <code>catalog.018.read</code></li>
+<li>Acceptance check — Archived items stay on historical invoices.</li>
+</ul>
+<h2 id="019-bundle-list">019 · Bundle List</h2>
+<p>Product · <strong>Page</strong> — Bundle search, creation and export. Brand search, creation, save, trends, show, edit and delete.</p>
+<p><strong>Proposed design</strong> · Merchandiser · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Bundle, component, quantity, price, availability</li>
+<li>Starting tables — <a href="../data.html#product">product</a>, <a href="../data.html#sku">sku</a></li>
+<li>Route — <code>/admin/catalog/019</code> · read grant <code>catalog.019.read</code></li>
+<li>Acceptance check — Block circular bundles and reserve components together.</li>
+</ul>
+<h2 id="020-brand-list">020 · Brand List</h2>
+<p>Product · <strong>Page</strong> — Bundle search, creation and export. Brand search, creation, save, trends, show, edit and delete.</p>
+<p><strong>Proposed design</strong> · Merchandiser · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Brand, product count, trend, visibility, modified</li>
+<li>Starting tables — <a href="../data.html#product">product</a></li>
+<li>Route — <code>/admin/catalog/020</code> · read grant <code>catalog.020.read</code></li>
+<li>Acceptance check — Check references before removal and reject hierarchy cycles.</li>
+</ul>
+<h2 id="021-variant-list">021 · Variant List</h2>
+<p>Product · <strong>Page</strong> — Variant and group images, group, code, type, value, creation metadata, search, bulk delete, reset, export and row editing.</p>
+<p><strong>Proposed design</strong> · Merchandiser · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Image, group, code, option type, value, creator</li>
+<li>Starting tables — <a href="../data.html#sku">sku</a>, <a href="../data.html#product">product</a></li>
+<li>Route — <code>/admin/catalog/021</code> · read grant <code>catalog.021.read</code></li>
+<li>Acceptance check — Check references before removal and reject hierarchy cycles.</li>
+</ul>
+<h2 id="022-product-category">022 · Product Category</h2>
+<p>Product · <strong>Page</strong> — Category search, creation, expandable hierarchy, trends and show controls.</p>
+<p><strong>Proposed design</strong> · Merchandiser · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Parent, name, path, products, trend, visible</li>
+<li>Starting tables — <a href="../data.html#product">product</a></li>
+<li>Route — <code>/admin/catalog/022</code> · read grant <code>catalog.022.read</code></li>
+<li>Acceptance check — Check references before removal and reject hierarchy cycles.</li>
+</ul>
+<h2 id="023-collection-list">023 · Collection List</h2>
+<p>Product · <strong>Page</strong> — Search by name or handle, seed from categories, type, product count or listing, channels, web visibility, subcollections, resolution, edit and delete.</p>
+<p><strong>Proposed design</strong> · Merchandiser · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Collection, handle, type, products, channels, web visibility</li>
+<li>Starting tables — <a href="../data.html#collection">collection</a>, <a href="../data.html#collection_item">collection_item</a>, <a href="../data.html#product">product</a></li>
+<li>Route — <code>/admin/catalog/023</code> · read grant <code>catalog.023.read</code></li>
+<li>Acceptance check — Check references before removal and reject hierarchy cycles.</li>
+</ul>
+<h2 id="024-discount-offers">024 · Discount Offers</h2>
+<p>Product · <strong>Page</strong> — Search, new offer, plugin test, pricing card sort, selectable columns, code, name, rule, type, validity dates, status, edit, duplicate and delete.</p>
+<p><strong>Proposed design</strong> · Merchandiser · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Code, rule, discount, start, end, priority</li>
+<li>Starting tables — <a href="../data.html#promotion">promotion</a></li>
+<li>Route — <code>/admin/catalog/024</code> · read grant <code>catalog.024.read</code></li>
+<li>Acceptance check — Resolve overlapping discounts deterministically.</li>
+</ul>
+<h2 id="025-price-list">025 · Price List</h2>
+<p>Product · <strong>Page</strong> — Price list has item search and export. Tags have search, reset and export.</p>
+<p><strong>Proposed design</strong> · Merchandiser · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — SKU, outlet, channel, price, valid dates</li>
+<li>Starting tables — <a href="../data.html#price">price</a>, <a href="../data.html#sku">sku</a></li>
+<li>Route — <code>/admin/catalog/025</code> · read grant <code>catalog.025.read</code></li>
+<li>Acceptance check — Do not silently replace an effective price.</li>
+</ul>
+<h2 id="026-tag-list">026 · Tag List</h2>
+<p>Product · <strong>Page</strong> — Price list has item search and export. Tags have search, reset and export.</p>
+<p><strong>Proposed design</strong> · Merchandiser · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Tag, usage count, visibility</li>
+<li>Starting tables — <a href="../data.html#product">product</a></li>
+<li>Route — <code>/admin/catalog/026</code> · read grant <code>catalog.026.read</code></li>
+<li>Acceptance check — Preview affected products before merging tags.</li>
+</ul>
+<a href="../README.html">Guide</a>　<a href="../index.html">Page explorer</a></html>

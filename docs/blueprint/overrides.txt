@@ -1,0 +1,67 @@
+1|Board|journal posting ledger_account|Revenue, cost of goods sold, gross profit, operating expense, net income
+4|List|media_asset|Thumbnail, public URL, key, created, size, linked sections
+7|List|content_revision|Title, slug, tags, revision, author, modified, publication state
+10|List|size_guide product_guide product|Product, category, current guide, proposed guide, preview
+20|List|product|Brand, product count, trend, visibility, modified
+21|List|sku product|Image, group, code, option type, value, creator
+22|List|product|Parent, name, path, products, trend, visible
+23|List|collection collection_item product|Collection, handle, type, products, channels, web visibility
+30|Entry|receipt batch bin stock_event|Receipt, assigned user, source, target bin, quantity, status, note
+35|Entry|transfer transfer_line|Requesting outlet, fulfilling outlet, SKU, requested, approved, priority
+38|Queue|sales_order order_line reservation transfer|Order, source outlet, destination, reserved, received, shortage
+39|Entry|party|Supplier code, name, city, country, email, phone
+49|Entry|price sku|Product, price tier, stock level, value, effective date
+52|List|stock_count count_line|Count reference, date, bin, status, lines, discrepancy
+55|Entry|courier party|Code, name, address, phone, charge method, API mode
+65|Checkout|sales_order order_line invoice payment cash_shift|Barcode, description, quantity, unit price, discounts, tax, amount due, tender, change
+71|Entry|preference audit_event|Reason code, description, active, effective date
+78|Report|invoice payment|Bill, issued time, outlet, subtotal, discount, tax, total, tender status
+79|Report|order_line invoice sku|SKU, image, category, bill count, sold, available, unit cost, sale amount, profit
+80|Report|order_line invoice product sku|Master code, title, category, bills, units, cost, sales, profit
+81|Report|sales_order outlet invoice|Outlet, items, discount, cost, sales, exchange, delivery, handling, profit
+82|Report|party batch order_line|Supplier, item count, quantity, cost, discount, sales
+83|Report|staff sales_order invoice|Salesperson, bills, items, gross, discounts, returns, delivery, net
+84|Report|invoice payment|Business date, bills, quantity, gross, discount, net, cost, cash, card
+85|Report|payment invoice|Method, invoice count, handling amount, handling rate, collected
+86|Report|party invoice sales_order|Customer, masked contact, bills, points, delivery, discounts, sales
+87|Report|party staff sales_order|Customer, masked contact, address area, salesperson, assignment date
+88|Report|product sku order_line|Category path, bills, quantity, cost, discount, sales
+89|Report|warehouse stock_event order_line|Warehouse, quantity, discount, delivery, cost, sales
+90|Report|sales_order order_line|Order, date, channel, customer, status, total
+91|Report|shipment shipment_line|Shipment, order, carrier, tracking, packed quantity, status
+92|Report|product sku order_line|Brand, bills, units, cost, discounts, sales
+93|Report|batch receipt stock_event sku|Design, color, GRN, date, opening, received, other in, out, balance, remaining %
+94|Report|sales_order invoice order_line|Channel, invoices, units, discounts, delivery, cost, sales
+100|Report|transfer transfer_line|Transfer, origin, destination, dispatch date, sent, status
+101|Report|transfer transfer_line sku|Transfer, SKU, origin bin, destination bin, dispatched, received
+102|Report|transfer transfer_line|Destination, transfer, received, outstanding, discrepancies
+103|Report|transfer transfer_line sku|Receipt, transfer, item, batch, sent, accepted, short
+104|Report|stock_count count_line|Count, warehouse, cutoff, line count, discrepancy, approval
+105|Report|stock_count count_line sku|Count, bin, SKU, expected, counted, variance, reviewer
+106|Report|stock_count count_line|Check, outlet, date, checked lines, exceptions
+107|Report|stock_count count_line sku|Check, item, bin, scanned, expected, exception
+112|Report|batch receipt stock_event|Receipt, received date, SKU, remaining stock, age bucket
+115|Report|cash_shift cash_event payment|Date, float, sales, exchanges, discounts, cancellations, refunds, expenses, closing
+127|Report|party posting settlement|Supplier, opening, debit, credit, unapplied, running balance
+128|Report|party purchase_order receipt|Supplier, period, purchase count, units, cost, change
+133|Report|party posting settlement|Customer, opening, debit, credit, unapplied, running balance
+134|Report|party sales_order invoice|Customer, period, orders, sales, returns, net, change
+135|Report|ledger_account posting journal|Fund, opening, vouchers, reimbursements, closing
+147|List|report_definition|Dataset, owner, allowed measures, freshness, state
+154|Studio|survey|Title, version, question, answer type, required, preview
+155|List|survey response|Survey, version, submitted, question, answer, consent scope
+159|List|staff|Designation, assigned staff count, active, modified
+169|List|settlement|Cheque reference, bank, date, amount, clearance status
+172|List|party|Service supplier, type, contact, outstanding, status
+186|List|membership|Identity, role, outlet scope, active, last sign-in
+187|Entry|membership|Identity, assigned outlets, role, invitation expiry
+188|List|membership|Role, description, members, permission count, scope
+189|Entry|membership|Role name, inherited grants, explicit denies, scope
+190|Settings|membership|Module, resource, read, create, approve, export, deny
+193|Settings|membership|User, purpose, outlet, issued, expires, revoked
+196|List|integration|Provider, supported actions, connection, last check, error
+198|Import|command_log|Template, version, file, row, target, error, result
+205|List|integration mapping sku|Local product, remote item, price, availability, menu, sync status
+209|List|notification|Recipient mask, subject, template, sent time, delivery status
+210|List|notification|Phone mask, template, sent time, delivery status
+211|List|notification|Schedule, recipient mask, booking reference, job type, template, status

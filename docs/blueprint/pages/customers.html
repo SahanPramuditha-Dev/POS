@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex · customers</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#182b42;margin:30px auto;padding:0 5%;max-width:1080px}a{color:#006665}h1,h2,h3{line-height:1.2;scroll-margin:20px}h2{margin-top:44px;color:#12436a}p,li{max-width:82ch}div,pre{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:10px;text-align:left;border:1px solid #d8e4ed;vertical-align:top}th,pre{background:#edf5fa}pre{padding:18px}code{overflow-wrap:anywhere}tr:nth-child(even){background:#f6fafb}@media print{div,pre{overflow:visible}pre{white-space:pre-wrap}tr{break-inside:avoid}}</style><a href="../README.html">Guide</a>　<a href="../index.html">Page explorer</a><h1 id="customers">Customers</h1>
+<p><a href="../README.html">Handbook</a> · <a href="../ui.html">UI patterns</a> · <a href="../data.html">Database</a></p>
+<p>All designs are proposals. Shared audit notes may cover adjacent pages. Only the evidence paragraph describes the reference.</p>
+<h2 id="150-customer-list">150 · Customer List</h2>
+<p>Customer Management · <strong>Page</strong> — Customer search, sort direction, new customer and duplicate contact merging.</p>
+<p><strong>Proposed design</strong> · Customer service · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Customer code, name, masked contact, points, last sale</li>
+<li>Starting tables — <a href="../data.html#party">party</a></li>
+<li>Route — <code>/admin/customers/150</code> · read grant <code>customers.150.read</code></li>
+<li>Acceptance check — Preview duplicates and preserve both record histories.</li>
+</ul>
+<h2 id="151-new-customer">151 · New Customer</h2>
+<p>Customer / Barcode Print · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Customer service · <a href="../ui.html#print">Print</a></p>
+<p>Selection / template / copy count / preview. Require explicit print and distinguish reprints.</p>
+<ul>
+<li>Fields or columns — Customer, opaque identifier, template, copies</li>
+<li>Starting tables — <a href="../data.html#party">party</a></li>
+<li>Route — <code>/admin/customers/151</code> · read grant <code>customers.151.read</code></li>
+<li>Acceptance check — Reprinting an existing customer label creates no duplicate profile.</li>
+<li>Codex recommendation — Within barcode printing, search existing contacts first. Offer minimal registration and separate optional loyalty consent.</li>
+</ul>
+<h2 id="152-uuid-print">152 · UUID Print</h2>
+<p>Customer / Barcode Print · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Customer service · <a href="../ui.html#print">Print</a></p>
+<p>Selection / template / copy count / preview. Require explicit print and distinguish reprints.</p>
+<ul>
+<li>Fields or columns — Customer, opaque identifier, template, copies</li>
+<li>Starting tables — <a href="../data.html#party">party</a></li>
+<li>Route — <code>/admin/customers/152</code> · read grant <code>customers.152.read</code></li>
+<li>Acceptance check — Replacing a lost label invalidates the previous identifier.</li>
+<li>Codex recommendation — Issue a random opaque label reference with masked preview and replacement history.</li>
+</ul>
+<h2 id="153-import">153 · Import</h2>
+<p>Customer / Loyalty Customer · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Customer service · <a href="../ui.html#import">Import</a></p>
+<p>File picker / mapping / dry run / error rows / commit summary. Retry by import key.</p>
+<ul>
+<li>Fields or columns — External ID, phone, points, consent, validation</li>
+<li>Starting tables — <a href="../data.html#party">party</a></li>
+<li>Route — <code>/admin/customers/153</code> · read grant <code>customers.153.read</code></li>
+<li>Acceptance check — Unknown consent stays unset and re-import cannot double points.</li>
+<li>Codex recommendation — Map loyalty IDs, consent source, opening points and expiry dates. Preview duplicate contacts and point adjustments.</li>
+</ul>
+<h2 id="154-create-new-survey">154 · Create New Survey</h2>
+<p>Customer / Experience Manager · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Customer service · <a href="../ui.html#studio">Studio</a></p>
+<p>Version list / editor / preview. Save a draft, compare to live, then publish an approved revision.</p>
+<ul>
+<li>Fields or columns — Title, version, question, answer type, required, preview</li>
+<li>Starting tables — <a href="../data.html#survey">survey</a></li>
+<li>Route — <code>/admin/customers/154</code> · read grant <code>customers.154.read</code></li>
+<li>Acceptance check — Editing a published survey leaves historic responses readable.</li>
+<li>Codex recommendation — Build a versioned question list with conditional follow-ups, anonymous mode and a completion preview.</li>
+</ul>
+<h2 id="155-survey-responses">155 · Survey Responses</h2>
+<p>Customer / Experience Manager · <strong>Limited</strong> — Survey responses initially showed an empty state.</p>
+<p><strong>Proposed design</strong> · Customer service · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Survey, version, submitted, question, answer, consent scope</li>
+<li>Starting tables — <a href="../data.html#survey">survey</a>, <a href="../data.html#response">response</a></li>
+<li>Route — <code>/admin/customers/155</code> · read grant <code>customers.155.read</code></li>
+<li>Acceptance check — Keep answers linked to the original question version.</li>
+</ul>
+<a href="../README.html">Guide</a>　<a href="../index.html">Page explorer</a></html>

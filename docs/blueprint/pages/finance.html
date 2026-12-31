@@ -1,0 +1,259 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex · finance</title><style>body{font:16px/1.6 "Segoe UI",sans-serif;color:#182b42;margin:30px auto;padding:0 5%;max-width:1080px}a{color:#006665}h1,h2,h3{line-height:1.2;scroll-margin:20px}h2{margin-top:44px;color:#12436a}p,li{max-width:82ch}div,pre{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:10px;text-align:left;border:1px solid #d8e4ed;vertical-align:top}th,pre{background:#edf5fa}pre{padding:18px}code{overflow-wrap:anywhere}tr:nth-child(even){background:#f6fafb}@media print{div,pre{overflow:visible}pre{white-space:pre-wrap}tr{break-inside:avoid}}</style><a href="../README.html">Guide</a>　<a href="../index.html">Page explorer</a><h1 id="finance">Finance</h1>
+<p><a href="../README.html">Handbook</a> · <a href="../ui.html">UI patterns</a> · <a href="../data.html">Database</a></p>
+<p>All designs are proposals. Shared audit notes may cover adjacent pages. Only the evidence paragraph describes the reference.</p>
+<h2 id="162-creditor">162 · Creditor</h2>
+<p>Account Management / Opening Balance · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Accountant · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Party, side, opening date, reference, amount, offset</li>
+<li>Starting tables — <a href="../data.html#journal">journal</a>, <a href="../data.html#posting">posting</a>, <a href="../data.html#party">party</a></li>
+<li>Route — <code>/admin/finance/162</code> · read grant <code>finance.162.read</code></li>
+<li>Acceptance check — A mismatch prevents opening balances from posting.</li>
+<li>Codex recommendation — Import creditor balances by supplier, original invoice, due date and currency. Reconcile to the opening control total.</li>
+</ul>
+<h2 id="163-debtor">163 · Debtor</h2>
+<p>Account Management / Opening Balance · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Accountant · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Party, side, opening date, reference, amount, offset</li>
+<li>Starting tables — <a href="../data.html#journal">journal</a>, <a href="../data.html#posting">posting</a>, <a href="../data.html#party">party</a></li>
+<li>Route — <code>/admin/finance/163</code> · read grant <code>finance.163.read</code></li>
+<li>Acceptance check — Deposits cannot be counted as overdue customer debt.</li>
+<li>Codex recommendation — Import outstanding customer invoices separately from deposits. Preview aging and unapplied credits.</li>
+</ul>
+<h2 id="164-voucher">164 · Voucher</h2>
+<p>Account / Petty Cash · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Accountant · <a href="../ui.html#reconcile">Reconcile</a></p>
+<p>Expected and actual columns / difference / explanation / approval. Preserve a locked snapshot.</p>
+<ul>
+<li>Fields or columns — Petty cash fund, voucher, purpose, receipt, amount, balance</li>
+<li>Starting tables — <a href="../data.html#ledger_account">ledger_account</a>, <a href="../data.html#journal">journal</a>, <a href="../data.html#posting">posting</a></li>
+<li>Route — <code>/admin/finance/164</code> · read grant <code>finance.164.read</code></li>
+<li>Acceptance check — The same receipt cannot fund a second posted expense.</li>
+<li>Codex recommendation — Attach proof, purpose, category, fund, payee and approver. Show remaining petty cash.</li>
+</ul>
+<h2 id="165-account-list">165 · Account List</h2>
+<p>Account / Petty Cash · <strong>Limited</strong> — Petty cash account list opened without identifiable page-specific controls.</p>
+<p><strong>Proposed design</strong> · Accountant · <a href="../ui.html#reconcile">Reconcile</a></p>
+<p>Expected and actual columns / difference / explanation / approval. Preserve a locked snapshot.</p>
+<ul>
+<li>Fields or columns — Petty cash fund, voucher, purpose, receipt, amount, balance</li>
+<li>Starting tables — <a href="../data.html#ledger_account">ledger_account</a>, <a href="../data.html#journal">journal</a>, <a href="../data.html#posting">posting</a></li>
+<li>Route — <code>/admin/finance/165</code> · read grant <code>finance.165.read</code></li>
+<li>Acceptance check — Preserve historical transactions after deactivation.</li>
+</ul>
+<h2 id="166-reimburse">166 · Reimburse</h2>
+<p>Account / Petty Cash · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Accountant · <a href="../ui.html#reconcile">Reconcile</a></p>
+<p>Expected and actual columns / difference / explanation / approval. Preserve a locked snapshot.</p>
+<ul>
+<li>Fields or columns — Petty cash fund, voucher, purpose, receipt, amount, balance</li>
+<li>Starting tables — <a href="../data.html#ledger_account">ledger_account</a>, <a href="../data.html#journal">journal</a>, <a href="../data.html#posting">posting</a></li>
+<li>Route — <code>/admin/finance/166</code> · read grant <code>finance.166.read</code></li>
+<li>Acceptance check — Reimbursement restores the fund without booking the expense twice.</li>
+<li>Codex recommendation — Group approved unreimbursed vouchers by fund and prepare a replenishment summary.</li>
+</ul>
+<h2 id="167-statement">167 · Statement</h2>
+<p>Account / Cash Book · <strong>Page</strong> — Cash book statement has date bounds, search, export and print.</p>
+<p><strong>Proposed design</strong> · Accountant · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Account, date, reference, debit, credit, running balance, clearance</li>
+<li>Starting tables — <a href="../data.html#ledger_account">ledger_account</a>, <a href="../data.html#posting">posting</a>, <a href="../data.html#settlement">settlement</a></li>
+<li>Route — <code>/admin/finance/167</code> · read grant <code>finance.167.read</code></li>
+<li>Acceptance check — Keep uncleared cheques separate from cleared cash.</li>
+</ul>
+<h2 id="168-account-list">168 · Account List</h2>
+<p>Account / Cash Book · <strong>Limited</strong> — Cash book account list opened without identifiable page-specific controls.</p>
+<p><strong>Proposed design</strong> · Accountant · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Account, date, reference, debit, credit, running balance, clearance</li>
+<li>Starting tables — <a href="../data.html#ledger_account">ledger_account</a>, <a href="../data.html#posting">posting</a>, <a href="../data.html#settlement">settlement</a></li>
+<li>Route — <code>/admin/finance/168</code> · read grant <code>finance.168.read</code></li>
+<li>Acceptance check — Preserve historical transactions after deactivation.</li>
+</ul>
+<h2 id="169-cheque-list">169 · Cheque List</h2>
+<p>Account / Cheque Details · <strong>Page</strong> — Cheque search and date bounds.</p>
+<p><strong>Proposed design</strong> · Accountant · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Cheque reference, bank, date, amount, clearance status</li>
+<li>Starting tables — <a href="../data.html#settlement">settlement</a></li>
+<li>Route — <code>/admin/finance/169</code> · read grant <code>finance.169.read</code></li>
+<li>Acceptance check — Keep uncleared cheques separate from cleared cash.</li>
+</ul>
+<h2 id="170-customer-advance">170 · Customer Advance</h2>
+<p>Account / Payable Entries · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Accountant · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Counterparty, reference, type, date, due, paid, balance</li>
+<li>Starting tables — <a href="../data.html#party">party</a>, <a href="../data.html#bill">bill</a>, <a href="../data.html#settlement">settlement</a></li>
+<li>Route — <code>/admin/finance/170</code> · read grant <code>finance.170.read</code></li>
+<li>Acceptance check — An unapplied advance stays a liability.</li>
+<li>Codex recommendation — Issue an advance reference with payer, order, tender and remaining credit. Allow partial application.</li>
+</ul>
+<h2 id="171-accounts-payable-ap-bills">171 · Accounts Payable (AP) Bills</h2>
+<p>Account / Payable Entries · <strong>Page</strong> — AP bills and service suppliers show search, export and print. Bills also show date bounds.</p>
+<p><strong>Proposed design</strong> · Accountant · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Counterparty, reference, type, date, due, paid, balance</li>
+<li>Starting tables — <a href="../data.html#party">party</a>, <a href="../data.html#bill">bill</a>, <a href="../data.html#settlement">settlement</a></li>
+<li>Route — <code>/admin/finance/171</code> · read grant <code>finance.171.read</code></li>
+<li>Acceptance check — Distinguish advances from revenue and retain credit links.</li>
+</ul>
+<h2 id="172-service-suppliers">172 · Service Suppliers</h2>
+<p>Account / Payable Entries · <strong>Page</strong> — AP bills and service suppliers show search, export and print. Bills also show date bounds.</p>
+<p><strong>Proposed design</strong> · Accountant · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Service supplier, type, contact, outstanding, status</li>
+<li>Starting tables — <a href="../data.html#party">party</a></li>
+<li>Route — <code>/admin/finance/172</code> · read grant <code>finance.172.read</code></li>
+<li>Acceptance check — Preserve historical transactions after deactivation.</li>
+</ul>
+<h2 id="173-customer">173 · Customer</h2>
+<p>Account / Payable Entries / Debit Note · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Accountant · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Counterparty, reference, type, date, due, paid, balance</li>
+<li>Starting tables — <a href="../data.html#party">party</a>, <a href="../data.html#bill">bill</a>, <a href="../data.html#settlement">settlement</a></li>
+<li>Route — <code>/admin/finance/173</code> · read grant <code>finance.173.read</code></li>
+<li>Acceptance check — The note cannot be posted twice against the same adjustment.</li>
+<li>Codex recommendation — Preview the customer debit, source invoice, reason and revised balance. Require linked approval.</li>
+</ul>
+<h2 id="174-courier">174 · Courier</h2>
+<p>Account / Payable Entries / Debit Note · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Accountant · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Counterparty, reference, type, date, due, paid, balance</li>
+<li>Starting tables — <a href="../data.html#party">party</a>, <a href="../data.html#bill">bill</a>, <a href="../data.html#settlement">settlement</a></li>
+<li>Route — <code>/admin/finance/174</code> · read grant <code>finance.174.read</code></li>
+<li>Acceptance check — An unresolved dispute is excluded from automatic settlement.</li>
+<li>Codex recommendation — Connect a courier debit to a waybill and disputed charge. Track acceptance and later offset.</li>
+</ul>
+<h2 id="175-new-bill">175 · New Bill</h2>
+<p>Account / Payable Entries / Courier Delivery · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Accountant · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Counterparty, reference, type, date, due, paid, balance</li>
+<li>Starting tables — <a href="../data.html#party">party</a>, <a href="../data.html#bill">bill</a>, <a href="../data.html#settlement">settlement</a></li>
+<li>Route — <code>/admin/finance/175</code> · read grant <code>finance.175.read</code></li>
+<li>Acceptance check — A duplicate carrier invoice is held for review.</li>
+<li>Codex recommendation — Match billed deliveries by waybill and highlight rate, weight and COD discrepancies.</li>
+</ul>
+<h2 id="176-bill-list">176 · Bill List</h2>
+<p>Account / Payable Entries / Courier Delivery · <strong>Page</strong> — Courier bill list has date bounds, search, export and print.</p>
+<p><strong>Proposed design</strong> · Accountant · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Counterparty, reference, type, date, due, paid, balance</li>
+<li>Starting tables — <a href="../data.html#party">party</a>, <a href="../data.html#bill">bill</a>, <a href="../data.html#settlement">settlement</a></li>
+<li>Route — <code>/admin/finance/176</code> · read grant <code>finance.176.read</code></li>
+<li>Acceptance check — Distinguish advances from revenue and retain credit links.</li>
+</ul>
+<h2 id="177-supplier">177 · Supplier</h2>
+<p>Account / Payments · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Accountant · <a href="../ui.html#reconcile">Reconcile</a></p>
+<p>Expected and actual columns / difference / explanation / approval. Preserve a locked snapshot.</p>
+<ul>
+<li>Fields or columns — Party, method, amount, references, applied, unapplied</li>
+<li>Starting tables — <a href="../data.html#settlement">settlement</a>, <a href="../data.html#allocation">allocation</a>, <a href="../data.html#invoice">invoice</a>, <a href="../data.html#bill">bill</a></li>
+<li>Route — <code>/admin/finance/177</code> · read grant <code>finance.177.read</code></li>
+<li>Acceptance check — An excess payment remains unapplied.</li>
+<li>Codex recommendation — Show unpaid supplier documents, credits and suggested allocations. Allow partial settlement.</li>
+</ul>
+<h2 id="178-return-associate">178 · Return Associate</h2>
+<p>Account / Payments · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Accountant · <a href="../ui.html#reconcile">Reconcile</a></p>
+<p>Expected and actual columns / difference / explanation / approval. Preserve a locked snapshot.</p>
+<ul>
+<li>Fields or columns — Party, method, amount, references, applied, unapplied</li>
+<li>Starting tables — <a href="../data.html#settlement">settlement</a>, <a href="../data.html#allocation">allocation</a>, <a href="../data.html#invoice">invoice</a>, <a href="../data.html#bill">bill</a></li>
+<li>Route — <code>/admin/finance/178</code> · read grant <code>finance.178.read</code></li>
+<li>Acceptance check — No payment or credit is posted by linking a document.</li>
+<li>Codex recommendation — Clarify Return Associate with the merchant. Prototype a read-only link from supplier payments to return notes and credit balances.</li>
+</ul>
+<h2 id="179-bills">179 · Bills</h2>
+<p>Account / Payments · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Accountant · <a href="../ui.html#reconcile">Reconcile</a></p>
+<p>Expected and actual columns / difference / explanation / approval. Preserve a locked snapshot.</p>
+<ul>
+<li>Fields or columns — Party, method, amount, references, applied, unapplied</li>
+<li>Starting tables — <a href="../data.html#settlement">settlement</a>, <a href="../data.html#allocation">allocation</a>, <a href="../data.html#invoice">invoice</a>, <a href="../data.html#bill">bill</a></li>
+<li>Route — <code>/admin/finance/179</code> · read grant <code>finance.179.read</code></li>
+<li>Acceptance check — A bill already in another pending batch is excluded.</li>
+<li>Codex recommendation — Select approved bills by due date and currency. Preview payment batch totals and beneficiary changes.</li>
+</ul>
+<h2 id="180-customer-receipt">180 · Customer Receipt</h2>
+<p>Account / Receipts · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Accountant · <a href="../ui.html#reconcile">Reconcile</a></p>
+<p>Expected and actual columns / difference / explanation / approval. Preserve a locked snapshot.</p>
+<ul>
+<li>Fields or columns — Party, method, amount, references, applied, unapplied</li>
+<li>Starting tables — <a href="../data.html#settlement">settlement</a>, <a href="../data.html#allocation">allocation</a>, <a href="../data.html#invoice">invoice</a>, <a href="../data.html#bill">bill</a></li>
+<li>Route — <code>/admin/finance/180</code> · read grant <code>finance.180.read</code></li>
+<li>Acceptance check — A partial receipt leaves the correct outstanding balance.</li>
+<li>Codex recommendation — Allocate receipts across customer invoices and display any remaining credit.</li>
+</ul>
+<h2 id="181-courier-receipt">181 · Courier Receipt</h2>
+<p>Account / Receipts · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Accountant · <a href="../ui.html#reconcile">Reconcile</a></p>
+<p>Expected and actual columns / difference / explanation / approval. Preserve a locked snapshot.</p>
+<ul>
+<li>Fields or columns — Party, method, amount, references, applied, unapplied</li>
+<li>Starting tables — <a href="../data.html#settlement">settlement</a>, <a href="../data.html#allocation">allocation</a>, <a href="../data.html#invoice">invoice</a>, <a href="../data.html#bill">bill</a></li>
+<li>Route — <code>/admin/finance/181</code> · read grant <code>finance.181.read</code></li>
+<li>Acceptance check — Unmatched remittances stay in suspense.</li>
+<li>Codex recommendation — Match COD remittances against dispatch references, fees, returns and expected cash.</li>
+</ul>
+<h2 id="182-return-associate">182 · Return Associate</h2>
+<p>Account / Receipts · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Accountant · <a href="../ui.html#reconcile">Reconcile</a></p>
+<p>Expected and actual columns / difference / explanation / approval. Preserve a locked snapshot.</p>
+<ul>
+<li>Fields or columns — Party, method, amount, references, applied, unapplied</li>
+<li>Starting tables — <a href="../data.html#settlement">settlement</a>, <a href="../data.html#allocation">allocation</a>, <a href="../data.html#invoice">invoice</a>, <a href="../data.html#bill">bill</a></li>
+<li>Route — <code>/admin/finance/182</code> · read grant <code>finance.182.read</code></li>
+<li>Acceptance check — A credit cannot simultaneously reduce an invoice and be refunded.</li>
+<li>Codex recommendation — Clarify Return Associate on receipts separately. Show possible customer return credits and existing applications side by side.</li>
+</ul>
+<h2 id="183-template">183 · Template</h2>
+<p>Account / Costing · <strong>Page</strong> — Costing templates have search and reload. Product costing combines template, product, batch ID and cut quantity with apply, reset and save.</p>
+<p><strong>Proposed design</strong> · Accountant · <a href="../ui.html#list">List</a></p>
+<p>Filter row / paged results / details drawer. Open a record by stable identifier and preserve list position.</p>
+<ul>
+<li>Fields or columns — Template, product, batch, materials, labor, cut quantity, unit cost</li>
+<li>Starting tables — <a href="../data.html#cost_sheet">cost_sheet</a>, <a href="../data.html#sku">sku</a></li>
+<li>Route — <code>/admin/finance/183</code> · read grant <code>finance.183.read</code></li>
+<li>Acceptance check — Require positive output and version all inputs.</li>
+</ul>
+<h2 id="184-product-costing">184 · Product Costing</h2>
+<p>Account / Costing · <strong>Page</strong> — Costing templates have search and reload. Product costing combines template, product, batch ID and cut quantity with apply, reset and save.</p>
+<p><strong>Proposed design</strong> · Accountant · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Template, product, batch, materials, labor, cut quantity, unit cost</li>
+<li>Starting tables — <a href="../data.html#cost_sheet">cost_sheet</a>, <a href="../data.html#sku">sku</a></li>
+<li>Route — <code>/admin/finance/184</code> · read grant <code>finance.184.read</code></li>
+<li>Acceptance check — Require positive output and version all inputs.</li>
+</ul>
+<h2 id="185-template-input">185 · Template Input</h2>
+<p>Account / Costing · <strong>Menu only</strong> — Only the navigation label was confirmed. Validate the design with a domain owner.</p>
+<p><strong>Proposed design</strong> · Accountant · <a href="../ui.html#entry">Entry</a></p>
+<p>Context header / editable fields and lines / validation summary / review. Save draft separately from posting.</p>
+<ul>
+<li>Fields or columns — Template, product, batch, materials, labor, cut quantity, unit cost</li>
+<li>Starting tables — <a href="../data.html#cost_sheet">cost_sheet</a>, <a href="../data.html#sku">sku</a></li>
+<li>Route — <code>/admin/finance/185</code> · read grant <code>finance.185.read</code></li>
+<li>Acceptance check — Zero yield blocks cost calculation.</li>
+<li>Codex recommendation — Version input quantities, units, scrap allowance, labor and overhead. Preview unit cost at planned yield.</li>
+</ul>
+<a href="../README.html">Guide</a>　<a href="../index.html">Page explorer</a></html>
